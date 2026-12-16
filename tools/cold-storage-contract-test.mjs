@@ -5,10 +5,12 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const cardPath = `${root}/www/ha-design/ha-design-cold-storage-card.js`;
 const dashboardPath = `${root}/dashboards/ha-design-cold-storage.yaml`;
+const configPath = `${root}/www/ha-design/ha-design-cold-storage-card.config.js`;
 const resourcePath = `${root}/dashboards/ha-design-cold-storage-resource.yaml`;
 
-const [card, dashboard, resource] = await Promise.all([
+const [card, config, dashboard, resource] = await Promise.all([
   readFile(cardPath, "utf8"),
+  readFile(configPath, "utf8"),
   readFile(dashboardPath, "utf8"),
   readFile(resourcePath, "utf8"),
 ]);
@@ -46,6 +48,12 @@ assert.match(card, /energy_entity/);
 assert.match(card, /energy_difference_entity/);
 assert.match(card, /power_energy_entity/);
 assert.match(card, /energy_saved_entity/);
+// LocalThings는 power_energy·energy_saved를 누적 total_increasing 센서로 제공한다.
+// 카드와 편집기는 이 두 지표를 누적값으로 표시해야 한다.
+assert.match(card, /key: "power_energy_entity", label: "누적 전력 에너지"/);
+assert.match(card, /key: "energy_saved_entity", label: "누적 절약 에너지"/);
+assert.match(config, /power_energy_entity: "누적 전력 에너지"/);
+assert.match(config, /energy_saved_entity: "누적 절약 에너지"/);
 
 assert.equal(
   (dashboard.match(/type:\s+custom:ha-design-cold-storage-card/g) ?? []).length,
@@ -63,20 +71,21 @@ assert.match(dashboard, /entity:\s+sensor\.jubang_naengjanggo_freezer_temperatur
 assert.match(dashboard, /target_entity:\s+number\.jubang_naengjanggo_freezer_temperature/);
 assert.match(dashboard, /quick_cool_entity:\s+switch\.jubang_naengjanggo_power_cool/);
 assert.match(dashboard, /quick_freeze_entity:\s+switch\.jubang_naengjanggo_power_freeze/);
-for (const entityId of [
-  "sensor.jubang_naengjanggo_power",
-  "sensor.jubang_naengjanggo_energy",
-  "sensor.jubang_naengjanggo_energy_difference",
-  "sensor.jubang_naengjanggo_power_energy",
-  "sensor.jubang_naengjanggo_energy_saved",
-  "sensor.jubang_gimcinaengjanggo_power",
-  "sensor.jubang_gimcinaengjanggo_energy",
-  "sensor.jubang_gimcinaengjanggo_energy_difference",
-  "sensor.jubang_gimcinaengjanggo_power_energy",
-  "sensor.jubang_gimcinaengjanggo_energy_saved",
+for (const [key, entityId] of [
+  ["power_entity", "sensor.jubang_naengjanggo_power"],
+  ["energy_entity", "sensor.jubang_naengjanggo_energy"],
+  ["power_energy_entity", "sensor.jubang_naengjanggo_power_energy_total"],
+  ["energy_saved_entity", "sensor.jubang_naengjanggo_energy_saved_total"],
+  ["power_entity", "sensor.jubang_gimcinaengjanggo_power"],
+  ["energy_entity", "sensor.jubang_gimcinaengjanggo_energy"],
+  ["power_energy_entity", "sensor.jubang_gimcinaengjanggo_power_energy_total"],
+  ["energy_saved_entity", "sensor.jubang_gimcinaengjanggo_energy_saved_total"],
 ]) {
-  assert.match(dashboard, new RegExp(entityId.replaceAll(".", "\\.")));
+  assert.match(dashboard, new RegExp(`${key}:\\s+${entityId.replaceAll(".", "\\.")}$`, "m"));
 }
+// SmartThings 구간 증분 센서는 LocalThings에 없다. energy_difference는 미제공이다.
+assert.doesNotMatch(dashboard, /energy_difference_entity/);
+assert.doesNotMatch(dashboard, /sensor\.jubang_(?:gimci)?naengjanggo_(?:energy_difference|power_energy|energy_saved)$/m);
 assert.match(dashboard, /RF60DB9KF201/);
 assert.match(dashboard, /RQ33DB74D2AP/);
 assert.match(dashboard, /d39cafbb-2526-4a00-b951-f25976215348/);

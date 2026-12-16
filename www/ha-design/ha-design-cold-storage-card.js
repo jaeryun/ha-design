@@ -4,7 +4,7 @@ import {
   patchCardDom,
   renderDeviceCompact,
 } from "./ha-design-device-compact.js?v=adaptive-compact-20260827-1";
-import { coldStorageConfigForm } from "./ha-design-cold-storage-card.config.js?v=standard-editor-20260830-1";
+import { coldStorageConfigForm } from "./ha-design-cold-storage-card.config.js?v=localthings-energy-20261217-1";
 
 const KIND_DEFAULTS = {
   refrigerator: {
@@ -23,8 +23,8 @@ const ENERGY_METRICS = [
   { key: "power_entity", label: "현재 전력" },
   { key: "energy_entity", label: "누적 에너지" },
   { key: "energy_difference_entity", label: "에너지 차이" },
-  { key: "power_energy_entity", label: "전력 에너지" },
-  { key: "energy_saved_entity", label: "절약 에너지" },
+  { key: "power_energy_entity", label: "누적 전력 에너지" },
+  { key: "energy_saved_entity", label: "누적 절약 에너지" },
 ];
 
 const isDoorOpen = (state) => ["on", "open", "opening"].includes(state);
@@ -284,7 +284,7 @@ class HaDesignColdStorageCard extends HTMLElement {
                 <section class="energy-section" aria-labelledby="energy-heading">
                   <div class="section-heading">
                     <div><span>ENERGY STATUS</span><h3 id="energy-heading">에너지 사용량</h3></div>
-                    <small>실시간 · 누적 · 파생값</small>
+                    <small>실시간 · 누적</small>
                   </div>
                   <div class="energy-grid">
                     ${energyMetrics.map((metric) => `

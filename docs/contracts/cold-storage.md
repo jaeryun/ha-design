@@ -26,7 +26,7 @@
 - `quick_cool_entity`, `quick_freeze_entity`가 설정된 경우에만 각각 급속냉각, 급속냉동 스위치를 렌더링한다. 엔티티 상태가 정확히 `on` 또는 `off`일 때만 조작 가능하다.
 - 급속 운전은 현재 상태의 반대 서비스(`switch.turn_on` 또는 `switch.turn_off`)를 한 번 요청한다. 요청 뒤 상태는 낙관적으로 바꾸지 않는다.
 - 보관 모드는 `mode_entity`가 있고 그 엔티티의 `attributes.options` 또는 설정 `mode_options`가 비어 있지 않을 때만 보인다. 선택 시 `select.select_option`에 선택 option을 보낸다. mode 상태가 `unknown`/`unavailable`이면 버튼은 비활성화한다.
-- 현재 production 김치냉장고 매핑은 실제로 제공되는 문 상태와 다섯 에너지 지표만 사용한다. zone이나 mode를 발명하지 않는다. 냉장고 매핑은 냉장실·냉동실 현재 온도와 각 목표 온도, 급속냉각·급속냉동을 연결한다.
+- 현재 production 김치냉장고 매핑은 실제로 제공되는 문 상태와 네 에너지 지표(현재 전력·누적 에너지·누적 전력 에너지·누적 절약 에너지)만 사용한다. zone이나 mode를 발명하지 않는다. 냉장고 매핑은 냉장실·냉동실 현재 온도와 각 목표 온도, 급속냉각·급속냉동, 같은 네 에너지 지표를 연결한다.
 
 ## 에너지 의미
 
@@ -37,8 +37,10 @@
 | `power_entity` | 현재 전력 |
 | `energy_entity` | 누적 에너지 |
 | `energy_difference_entity` | 에너지 차이 |
-| `power_energy_entity` | 전력 에너지 |
-| `energy_saved_entity` | 절약 에너지 |
+| `power_energy_entity` | 누적 전력 에너지 |
+| `energy_saved_entity` | 누적 절약 에너지 |
+
+2026-12-17부터 냉장고·김치냉장고는 SmartThings 클라우드 대신 LocalThings 로컬 통합으로 연결된다. LocalThings는 SmartThings 시절의 보고 구간 증분 센서(`*_power_energy`, `*_energy_saved`)와 `*_energy_difference`를 제공하지 않는다. production 매핑은 `power_energy_entity`에 `sensor.*_power_energy_total`, `energy_saved_entity`에 `sensor.*_energy_saved_total`(둘 다 kWh, `state_class: total_increasing` 누적값)을 연결하고 `energy_difference_entity`는 설정하지 않는다. 키 자체는 다른 기기 매핑을 위한 선택 입력으로 남는다.
 
 센서의 단위는 `unit_of_measurement`를 그대로 사용하고 수치값은 소수 첫째 자리까지 표시한다. 비수치 상태는 상태 문자열과 단위를, `unknown`/`unavailable`/누락 값은 `—`를 표시한다. 이 지표는 정보용이며 카드가 에너지 값을 계산하거나 파생값을 추정하지 않는다.
 
@@ -72,6 +74,6 @@ node tools/device-compact-contract-test.mjs
 
 `tools/cold-storage-contract-test.mjs`는 카드 등록, dialog, 문 상태, 목표 온도 범위·서비스, 급속냉각·급속냉동, mode 서비스, hero/모델/에너지 설정, 두 dashboard 카드와 resource module 계약을 검사한다. `tools/non-light-feature-coverage-test.mjs`는 cold-storage dashboard가 registry snapshot의 엔티티 집합과 일치하는지 검사한다. `tools/device-compact-contract-test.mjs`는 공통 154px hero/10px tail과 adaptive compact 계약을 검사한다.
 
-`tools/cold-storage-interaction-test.html`은 mock Home Assistant로 냉장고 dialog의 열기/닫기, 급속냉각·급속냉동, 목표 온도 확인 후 설정, 김치냉장고 문 열림 badge·보관 모드, 양쪽 다섯 에너지 지표, 누락 급속 스위치의 disabled/no-service를 검증하는 브라우저 표면이다.
+`tools/cold-storage-interaction-test.html`은 mock Home Assistant로 냉장고 dialog의 열기/닫기, 급속냉각·급속냉동, 목표 온도 확인 후 설정, 김치냉장고 문 열림 badge·보관 모드, 냉장고 다섯 에너지 지표(선택 키 전체), 김치냉장고 LocalThings 네 에너지 지표와 누적 라벨·에너지 차이 미표시, zone 없이 에너지 하나만 있는 구성의 정상 설정, 누락 급속 스위치의 disabled/no-service를 검증하는 브라우저 표면이다.
 
-`PROJECT-STATUS.md`에 기록된 live QA는 실제 desktop 및 375px에서 냉장고의 목표 온도·급속냉각·급속냉동·다섯 에너지 지표와 김치냉장고의 다섯 에너지 지표를 확인했고, 가로 overflow와 console/page error가 없었다. 이 기록은 상태 관측일 뿐 새 배포의 대체 검증이 아니다. resource URL이나 dashboard 엔티티 매핑을 바꾸는 배포는 해당 resource 파일을 권위로 삼아 실제 HA에서 visual editor, Layout 저장·원복, desktop/mobile overflow와 실제 상태를 다시 확인한다.
+`PROJECT-STATUS.md`에 기록된 live QA(2026-08 SmartThings 매핑 기준)는 실제 desktop 및 375px에서 냉장고의 목표 온도·급속냉각·급속냉동·다섯 에너지 지표와 김치냉장고의 다섯 에너지 지표를 확인했고, 가로 overflow와 console/page error가 없었다. 이 기록은 상태 관측일 뿐 새 배포의 대체 검증이 아니다. resource URL이나 dashboard 엔티티 매핑을 바꾸는 배포는 해당 resource 파일을 권위로 삼아 실제 HA에서 visual editor, Layout 저장·원복, desktop/mobile overflow와 실제 상태를 다시 확인한다.

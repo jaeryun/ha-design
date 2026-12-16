@@ -283,17 +283,12 @@
         "classification": null
       },
       {
-        "entity_id": "sensor.jubang_naengjanggo_energy_difference",
+        "entity_id": "sensor.jubang_naengjanggo_power_energy_total",
         "disabled_by": null,
         "classification": null
       },
       {
-        "entity_id": "sensor.jubang_naengjanggo_power_energy",
-        "disabled_by": null,
-        "classification": null
-      },
-      {
-        "entity_id": "sensor.jubang_naengjanggo_energy_saved",
+        "entity_id": "sensor.jubang_naengjanggo_energy_saved_total",
         "disabled_by": null,
         "classification": null
       },
@@ -339,17 +334,12 @@
         "classification": null
       },
       {
-        "entity_id": "sensor.jubang_gimcinaengjanggo_energy_difference",
+        "entity_id": "sensor.jubang_gimcinaengjanggo_power_energy_total",
         "disabled_by": null,
         "classification": null
       },
       {
-        "entity_id": "sensor.jubang_gimcinaengjanggo_power_energy",
-        "disabled_by": null,
-        "classification": null
-      },
-      {
-        "entity_id": "sensor.jubang_gimcinaengjanggo_energy_saved",
+        "entity_id": "sensor.jubang_gimcinaengjanggo_energy_saved_total",
         "disabled_by": null,
         "classification": null
       }
