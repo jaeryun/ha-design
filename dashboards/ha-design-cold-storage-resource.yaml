@@ -1,4 +1,4 @@
 # Home Assistant Lovelace resource (storage mode)
 id: 1097ad778a04434d8a037356d76d1af2
-url: https://cdn.jsdelivr.net/gh/jaeryun/ha-design@4f7b3be609e104e747436f139d7041e0225255e7/www/ha-design/ha-design-cold-storage-card.js?v=cold-storage-localthings-20261217-1
+url: https://cdn.jsdelivr.net/gh/jaeryun/ha-design@1ce0ea90b0048f620dea44cbbaf5094ed9498875/www/ha-design/ha-design-cold-storage-card.js?v=cold-storage-localthings-features-20261217-1
 type: module

@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFile(`${root}/${path}`, "utf8");
 
-const [dashboard, inlineDashboard, standalone] = await Promise.all([
+const [dashboard, inlineDashboard, standalone, resource] = await Promise.all([
   read("dashboards/ha-design.yaml"),
   read("dashboards/ha-design-inline.yaml"),
   read("dashboards/ha-design-tv.yaml"),
+  read("dashboards/ha-design-tv-resource.yaml"),
 ]);
 
 const livingRoom = (yaml) => {
@@ -38,5 +39,12 @@ for (const config of [tvCard(livingRoom(dashboard)), tvCard(livingRoom(inlineDas
 }
 
 assert.doesNotMatch(standalone, /^\s*(?:views|path):/m, "TV declaration must not define a device-type view");
+
+assert.match(resource, /^type:\s*module$/m);
+assert.match(resource, /^id:\s*43851c35df9b48538f780da2f385e0ff$/m);
+assert.match(
+  resource,
+  /^url:\s*https:\/\/cdn\.jsdelivr\.net\/gh\/jaeryun\/ha-design@[0-9a-f]{40}\/www\/ha-design\/ha-design-tv-card\.js\?v=tv-\d{8}-\d+$/m,
+);
 
 console.log("PASS TV deployment configuration");

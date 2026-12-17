@@ -18,10 +18,12 @@ HA custom card 표준 계약, Sections resize 조건, visual editor 완료 기�
   - `dashboards/ha-design-washer-resource.yaml`
   - `dashboards/ha-design-camera-resource.yaml`
   - `dashboards/ha-design-air-purifier-resource.yaml` — 거실 view가 사용하므로 live 등록이 필요하다
+  - `dashboards/ha-design-temp-humidity-resource.yaml`
+  - `dashboards/ha-design-tv-resource.yaml` — 거실 TV
 - 이 문서의 SHA와 resource URL은 날짜가 있는 검증 이력이다. 현재 pin을 이곳에 복사하거나 이력 SHA를 live URL로 사용하지 않는다.
 - 전체 회귀와 browser 검증의 정본 절차는 [DEPLOYMENT.md의 검증 섹션](DEPLOYMENT.md#nodesyntax-검증)을 따른다. 문서별 책임은 [docs/README.md](docs/README.md)를 따른다.
 - 홈 메뉴 정본은 장소 다섯 Sections view다(`dashboards/ha-design.yaml`, `dashboards/ha-design-inline.yaml`).
-  - `거실` (`living-room`) — `custom:ha-design-climate-card` 1개, `custom:ha-design-curtain-card` 1개, `custom:ha-design-air-purifier-card` 1개, `custom:ha-design-camera-card` 1개(거실 카메라)
+  - `거실` (`living-room`) — `custom:ha-design-climate-card` 1개, `custom:ha-design-curtain-card` 1개, `custom:ha-design-air-purifier-card` 1개, `custom:ha-design-tv-card` 1개(거실 TV), `custom:ha-design-camera-card` 1개(거실 카메라)
   - `안방` (`bedroom`) — `custom:ha-design-light-card` 1개, `custom:ha-design-climate-card` 1개, `custom:ha-design-curtain-card` 1개
   - `아기방` (`baby-room`) — `custom:ha-design-camera-card` 1개(아기 카메라)
   - `주방` (`kitchen`) — `custom:ha-design-cold-storage-card` 2개(냉장고, 김치냉장고)
@@ -690,10 +692,24 @@ HA custom card 표준 계약, Sections resize 조건, visual editor 완료 기�
 - 세탁기(보류, 변경 없음): 옛 SmartThings 세탁기 엔티티 21개가 HA에 없다. 다용도실 view는 1440px·375px에서 구성 오류 카드 0, console/page error 0, 가로 넘침 0으로 렌더된다. 다만 compact가 `대기 · 스마트컨트롤 꺼짐 · —`을, 상세가 모든 지표 `—`을 보여 엔티티 부재를 대기 상태처럼 표시한다. 상세에는 `SmartThings 앱 연동`·`세제·유연제 사용 가능` 같은 옛 문구도 남아 있다. 세탁기 LocalThings 전환 때 함께 정리한다.
 - rollback 기준(이전 resource URL·ID·cache key, 저장 전 storage config object)은 저장소 밖 비공개 위치에 기록했다.
 
+## 2026-12-17 TV 카드·냉장 기기 LocalThings 기능·카메라 참조 정리 (Orca item 95)
+
+- 범위(재륜 결정): 거실 TV 카드 추가, 카메라의 `unavailable` 참조 제거, 냉장고·김치냉장고에 LocalThings 신규 기능 추가, 나머지 카드의 missing/unavailable 전수 점검. 세탁기 카드와 다용도실 view는 LocalThings 연결 보류(item 67)라 손대지 않았다.
+- TV: `ha-design-tv-card`를 새로 만들었다. samsungtv `media_player.geosil_tv_kq75qd70afxkr`(`supported_features` 24381, 켜기 비트 없음)의 끄기(확인 후 `media_player.turn_off`), 볼륨 단계(`volume_up`/`volume_down`), 음소거(`volume_mute`), 입력 TV/HDMI(`select_source`)만 매핑한다. 켜기(WOL)와 `remote.geosil_tv_kq75qd70afxkr`, TV 전력·채널 이름·조도·소리 센서는 연결하지 않았다. 계약은 `docs/contracts/tv.md`.
+- 냉장 기기: 냉장고에 맞춤 보관실 모드, 조명 다섯 항목(내부 조명·밝기·서서히 밝아짐·야간 조명 일정·야간 밝기), 소리·문 열림 알림·AI 절약 모드, 자가 점검(상태·결과·시작)을 붙였다. 김치냉장고에는 상칸 열림 문, 상·중·하칸 보관 모드와 숙성 상태·남은 시간, 소리, 자가 점검을 붙였다. 보관 모드와 자가 점검 시작은 확인 뒤에만 요청한다. 연결 모드·마지막 응답·선반 수(비활성), 알람 코드·펌웨어·자가 점검 오류(진단), 값이 `unknown`인 야간 조명 시작·종료 시각은 넣지 않았다. 기존 `jubang_*` ID와 recorder 이력은 그대로다.
+- 카메라: `privacy_entity`를 선택 입력으로 바꾸고 없으면 `촬영 일시 중지` 행을 숨긴다. 거실 카메라의 `binary_sensor.geosil_geosilkamera_kamera1_person_detection`, 아기 카메라의 `switch.agikamera_privacy`·`binary_sensor.agi_agikamera_{cell_motion,person}_detection`을 설정에서 뺐다. 거실 privacy·PTZ·움직임 감지와 두 카메라 영상·녹화는 그대로다.
+- 저장소: 구현 commit `1ce0ea90b0048f620dea44cbbaf5094ed9498875`(GitHub `origin/main` fast-forward). CDN에서 TV·냉장 기기·카메라 entry와 재귀 하위 모듈 25개가 같은 SHA 경로로 모두 HTTP 200이었다.
+- live 반영: resource `1097ad778a04434d8a037356d76d1af2`(냉장 기기, cache key `cold-storage-localthings-features-20261217-1`)와 `645f25c65a1c4da0be1962ffa526157d`(카메라, `camera-optional-privacy-20261217-1`)는 ID를 유지한 채 URL만 바꿨고, TV resource `43851c35df9b48538f780da2f385e0ff`(`tv-20261217-1`)를 새로 만들었다. `ha_design` storage config는 저장 직전 live 구성(백업과 동일)에서 위 카드만 바꿔 object로 저장했고 되읽기가 보낸 구성과 일치했다.
+- 실서버 QA(2026-12-17, Ego Lite): 거실·아기방·주방·다용도실 view가 1440px·375px에서 구성 오류 카드 0, 가로 넘침 0, JS exception 0이었다. 예외는 아기방뿐이다. view 로드 때 `camera_proxy/camera.c120` 503 네트워크 오류가, 아기 카메라 상세를 열면 `Camera WebRTC error` console error가 난다(아래 Frigate DNS 문제). 거실 TV 카드는 `246×164`(375px `176×164`)에 `켜짐`, 상세에 끄기·볼륨·음소거·입력 TV/HDMI·켜기 미지원 안내가 보였다. 주방 상세는 맞춤 보관실 `김치`, 내부 조명 `꺼짐`, 내부 조명 밝기 `높음`, 문 열림 알림 `알림음 1`, AI 절약 모드 `1단계`, 자가 점검 `대기`/`정상`, 김치냉장고 상칸 `냉동`·중칸 `채소`·하칸 `감자 및 바나나`·숙성 `숙성 안 함`을 표시했다. TV·냉장 기기·아기 카메라 visual editor는 form과 selector, preview가 렌더되고 미지원 문구가 없었다. TV 상태를 바꾸는 서비스와 냉장 기기·카메라 제어 서비스는 호출하지 않았다.
+- 점검 결과: 세탁기를 뺀 카드가 참조하는 엔티티 104개 중 missing/unavailable 0건. 세탁기 21개는 계속 없다(보류). 정상 `unknown`(PTZ 버튼, 에어컨 알림·타이머·예약, 커튼 모터 고장, 자가 점검 시작 버튼)은 유지했다.
+- 남은 이상(이번 범위 밖): 아기 카메라 실시간 영상은 Frigate go2rtc가 `C120.i.jrlee.kr`를 찾지 못해(`lookup … no such host`) 연결되지 않고, `camera_proxy/camera.c120`가 503을 돌려준다. 카드 코드와 무관한 Frigate/DNS 설정 문제다.
+- 저장소와 live의 차이(이번 변경 전부터): live는 거실에 `거실 온습도` 카드가 있고 안방 온습도 카드가 없으며, 에어컨 `columns`와 hero 경로가 `dashboards/ha-design*.yaml`과 다르다. 이번 저장은 live 구성을 기준으로 해 이 차이를 유지했다. 저장소 YAML 전체를 붙여넣으면 이 live 변경이 되돌아간다.
+- rollback 기준(이전 resource URL·ID, 저장 전 storage config object)은 저장소 밖 비공개 위치에 기록했다.
+
 ## 다음 세션 시작 절차
 
 1. `git status --short --branch`와 `git rev-parse HEAD`를 확인한다.
-2. 여덟 resource YAML과 `ha_design`의 장소 다섯 view를 확인한다. live URL, ID, SHA, cache key는 resource YAML을 기준으로 비교한다.
+2. 아홉 resource YAML과 `ha_design`의 장소 다섯 view를 확인한다. live URL, ID, SHA, cache key는 resource YAML을 기준으로 비교한다.
 3. 실제 기기 상태를 조작 전에 저장한다.
 4. [DEPLOYMENT.md의 검증 절차](DEPLOYMENT.md#nodesyntax-검증)를 먼저 실행한다.
 5. 새 모듈 배포 시 구현 commit을 먼저 push하고, 영향을 받은 resource YAML의 40자리 SHA와 cache-bust query만 갱신한다.
