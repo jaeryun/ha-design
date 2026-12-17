@@ -15,20 +15,19 @@ HA custom card 표준 계약, Sections resize 조건, visual editor 완료 기�
   - `dashboards/ha-design-resource.yaml` — climate
   - `dashboards/ha-design-curtain-resource.yaml`
   - `dashboards/ha-design-cold-storage-resource.yaml`
-  - `dashboards/ha-design-washer-resource.yaml`
   - `dashboards/ha-design-camera-resource.yaml`
   - `dashboards/ha-design-air-purifier-resource.yaml` — 거실 view가 사용하므로 live 등록이 필요하다
   - `dashboards/ha-design-temp-humidity-resource.yaml`
   - `dashboards/ha-design-tv-resource.yaml` — 거실 TV
 - 이 문서의 SHA와 resource URL은 날짜가 있는 검증 이력이다. 현재 pin을 이곳에 복사하거나 이력 SHA를 live URL로 사용하지 않는다.
 - 전체 회귀와 browser 검증의 정본 절차는 [DEPLOYMENT.md의 검증 섹션](DEPLOYMENT.md#nodesyntax-검증)을 따른다. 문서별 책임은 [docs/README.md](docs/README.md)를 따른다.
-- 홈 메뉴 정본은 장소 다섯 Sections view다(`dashboards/ha-design.yaml`, `dashboards/ha-design-inline.yaml`).
+- 홈 메뉴 정본은 장소 네 Sections view다(`dashboards/ha-design.yaml`, `dashboards/ha-design-inline.yaml`).
   - `거실` (`living-room`) — `custom:ha-design-climate-card` 1개, `custom:ha-design-curtain-card` 1개, `custom:ha-design-air-purifier-card` 1개, `custom:ha-design-tv-card` 1개(거실 TV), `custom:ha-design-camera-card` 1개(거실 카메라)
   - `안방` (`bedroom`) — `custom:ha-design-light-card` 1개, `custom:ha-design-climate-card` 1개, `custom:ha-design-curtain-card` 1개
   - `아기방` (`baby-room`) — `custom:ha-design-camera-card` 1개(아기 카메라)
   - `주방` (`kitchen`) — `custom:ha-design-cold-storage-card` 2개(냉장고, 김치냉장고)
-  - `다용도실` (`utility-room`) — `custom:ha-design-washer-card` 1개, 승인 A안 `Warm Utility`
 - 기기 종류 view(`climate`, `curtain`, `cold-storage`, `washer`, `camera`, `air-purifier`)는 메뉴에서 제거됐다. `bedroom` 경로는 안방 view가 유지한다.
+- 세탁기 카드와 `다용도실`(`utility-room`) view는 2026-12-17 재륜 결정으로 제거했다(아래 Orca item 99 항목).
 - 실제 `ha_design` storage config의 저장 여부와 실서버 QA는 아래 2026-10-13 장소 중심 홈 메뉴 항목을 따른다.
 - 카메라 resource는 `dashboards/ha-design-camera-resource.yaml`이 소유한다. C120은 `stream_name: c120_1`을 사용하며, C225와 C120은 각자의 실제 capability만 표시한다.
 - 대시보드 registry는 `dashboard_unknown`, `ha_design` 두 개를 유지한다.
@@ -40,9 +39,9 @@ HA custom card 표준 계약, Sections resize 조건, visual editor 완료 기�
 
 ### 다음 세션의 view 작업 주의사항
 
-- 장소 다섯 view는 모두 Sections이고 `max_columns: 1`이며, 기존 카드·entity 설정을 장소별로 재배치했다.
+- 장소 네 view는 모두 Sections이고 `max_columns: 1`이며, 기존 카드·entity 설정을 장소별로 재배치했다.
 - 거실 view는 `custom:ha-design-air-purifier-card`를 포함하며, 해당 resource는 live에 등록돼 있다(실서버 렌더 확인).
-- 카드별 `grid_options.columns`는 Sections view에서 작동한다. 기본값은 조명·에어컨·세탁기·카메라 `12`, 커튼·냉장 기기 `6`, 공통 범위는 `4–12` columns다.
+- 카드별 `grid_options.columns`는 Sections view에서 작동한다. 기본값은 조명·에어컨·카메라 `12`, 커튼·냉장 기기 `6`, 공통 범위는 `4–12` columns다.
 - `getGridOptions()` 존재 여부만으로 resize 완료를 선언하지 않는다. 실제 HA Layout 탭에서 저장·실측·원복하고 storage config를 확인한다.
 - resize QA에서 임시로 폭을 바꿀 때는 전후 storage config를 읽고 원래 columns로 복원한다.
 
@@ -706,10 +705,20 @@ HA custom card 표준 계약, Sections resize 조건, visual editor 완료 기�
 - 저장소와 live의 차이(이번 변경 전부터): live는 거실에 `거실 온습도` 카드가 있고 안방 온습도 카드가 없으며, 에어컨 `columns`와 hero 경로가 `dashboards/ha-design*.yaml`과 다르다. 이번 저장은 live 구성을 기준으로 해 이 차이를 유지했다. 저장소 YAML 전체를 붙여넣으면 이 live 변경이 되돌아간다.
 - rollback 기준(이전 resource URL·ID, 저장 전 storage config object)은 저장소 밖 비공개 위치에 기록했다.
 
+## 2026-12-17 세탁기 카드·다용도실 view 제거 (Orca item 99)
+
+- 범위(재륜 결정 "그냥 세탁기는 위젯지우고 넘어가자"): 세탁기 카드만 지운다. 세탁기 통합·엔티티·자동화와 LocalThings 연결 보류(Orca item 67)는 건드리지 않았다.
+- live 반영: 저장 직전 `ha_design` 구성이 item 95 저장본과 같음을 확인한 뒤, 세탁기 카드 한 장만 있던 `다용도실`(`utility-room`) view를 통째로 지우고 object로 저장했다. 되읽기 view는 `거실:living-room`, `안방:bedroom`, `아기방:baby-room`, `주방:kitchen` 네 개이고 구성에 세탁기 참조가 없다. 세탁기 resource `d99a02a5345c419f9d807eb2fe4bbf53`(`…@7f760a2…/ha-design-washer-card.js?v=washer-all-entities-20260831-3`)는 다른 dashboard가 쓰지 않음을 확인하고 삭제했다. 나머지 resource ID·URL은 그대로이며 모두 HTTP 200이다.
+- 저장소: 세탁기 카드 모듈 6개, `dashboards/ha-design-washer{,-resource}.yaml`, `docs/contracts/washer.md`, 세탁기 전용 테스트·시안 4개를 지우고, 두 dashboard YAML의 view, registry snapshot의 세탁기 항목, picker·adaptive·Sections·coverage 계약의 세탁기 기대값, 문서의 view·resource·카드 수(네 view, 여덟 resource)를 맞췄다. 다른 카드 모듈은 세탁기 모듈을 import하지 않아 resource 재고정은 필요 없었다.
+- 검증: `tools/*test.mjs` 22개 PASS, `node --check`, `git diff --check`, dashboard YAML 파싱 PASS. `tools/card-picker-test.html`, `tools/adaptive-compact-test.html` 375/768/1280px PASS.
+- 실서버 QA(2026-12-17, Ego Lite, 캐시 비활성): 1440px·375px에서 거실·안방·아기방·주방 view의 구성 오류 카드 0, 가로 넘침 0, JS exception 0, 세탁기 element·module 로드 0. 상단 탭은 네 개다. `/ha-design/utility-room`은 첫 view(거실)로 대체 렌더된다. console error는 아기방의 기존 `camera_proxy/camera.c120` 503(Frigate의 `C120.i.jrlee.kr` DNS 문제)뿐이다. 구성이 참조하는 엔티티 104개 중 missing·unavailable 0건, 정상 `unknown` 18개.
+- 기존 차이(이번 변경 전부터, 범위 밖): live 조명·에어컨 resource는 `fa0c279…`/`18d9ab6…`에 고정돼 있고 저장소 resource YAML은 `9a2640f…`를 가리킨다.
+- rollback 기준(저장 전 storage config object, 삭제한 resource URL·ID)은 저장소 밖 비공개 위치에 기록했다.
+
 ## 다음 세션 시작 절차
 
 1. `git status --short --branch`와 `git rev-parse HEAD`를 확인한다.
-2. 아홉 resource YAML과 `ha_design`의 장소 다섯 view를 확인한다. live URL, ID, SHA, cache key는 resource YAML을 기준으로 비교한다.
+2. 여덟 resource YAML과 `ha_design`의 장소 네 view를 확인한다. live URL, ID, SHA, cache key는 resource YAML을 기준으로 비교한다.
 3. 실제 기기 상태를 조작 전에 저장한다.
 4. [DEPLOYMENT.md의 검증 절차](DEPLOYMENT.md#nodesyntax-검증)를 먼저 실행한다.
 5. 새 모듈 배포 시 구현 commit을 먼저 push하고, 영향을 받은 resource YAML의 40자리 SHA와 cache-bust query만 갱신한다.
@@ -726,5 +735,4 @@ HA custom card 표준 계약, Sections resize 조건, visual editor 완료 기�
 ## 남은 부채
 
 - 실제 SmartThings 응답 지연은 외부 왕복에 의존하며 별도 로딩 스피너 없이 다음 HA 상태 갱신으로 확정한다.
-- 세탁기는 LocalThings에 아직 연결하지 않아 카드가 옛 SmartThings 엔티티를 참조한다(엔티티 부재 상태로 렌더).
 - 기존 `www/ha-design/templates.yaml`과 조명 ON/OFF SVG 두 장은 Phase 1 호환 자료로 남아 있지만 현재 live card는 button-card를 사용하지 않는다.

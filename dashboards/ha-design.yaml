@@ -1,14 +1,13 @@
 # ha-design storage 대시보드 전체 구성
 #
-# 홈 메뉴는 기기 종류가 아니라 장소 중심 다섯 view다.
-# 순서는 거실 → 안방 → 아기방 → 주방 → 다용도실이며, 전체 view는 두지 않는다.
+# 홈 메뉴는 기기 종류가 아니라 장소 중심 네 view다.
+# 순서는 거실 → 안방 → 아기방 → 주방이며, 전체 view는 두지 않는다.
 #
 # Lovelace resources:
 # - dashboards/ha-design-light-resource.yaml
 # - dashboards/ha-design-resource.yaml
 # - dashboards/ha-design-curtain-resource.yaml
 # - dashboards/ha-design-cold-storage-resource.yaml
-# - dashboards/ha-design-washer-resource.yaml
 # - dashboards/ha-design-camera-resource.yaml
 # - dashboards/ha-design-air-purifier-resource.yaml
 # - dashboards/ha-design-temp-humidity-resource.yaml
@@ -290,43 +289,3 @@ views:
             self_check_status_entity: sensor.jubang_gimcinaengjanggo_self_check_status
             self_check_result_entity: sensor.jubang_gimcinaengjanggo_self_check_result
             self_check_button_entity: button.jubang_gimcinaengjanggo_start_self_check
-
-  - title: 다용도실
-    path: utility-room
-    icon: mdi:washing-machine
-    type: sections
-    max_columns: 1
-    background: "#F0EDE7"
-    sections:
-      - type: grid
-        cards:
-          - type: custom:ha-design-washer-card
-            grid_options:
-              columns: 12
-              rows: auto
-            title: 세탁기
-            eyebrow: AI COMBO · LAUNDRY
-            model_name: WD25DB8690BE
-            hero_variant: warm
-            hero_product_image: "https://images.samsung.com/kdp/goods/2024/06/05/022c0644-cfab-4139-bdec-74da5bdde51c.png?$450_N_PNG$"
-            control_entity: select.dayongdosil_setaggi
-            power_entity: binary_sensor.dayongdosil_setaggi_power
-            remote_control_entity: binary_sensor.dayongdosil_setaggi_remote_control
-            machine_state_entity: sensor.dayongdosil_setaggi_machine_state
-            job_state_entity: sensor.dayongdosil_setaggi_job_state
-            completion_time_entity: sensor.dayongdosil_setaggi_completion_time
-            water_temperature_entity: select.dayongdosil_setaggi_water_temperature
-            rinse_cycles_entity: number.dayongdosil_setaggi_rinse_cycles
-            spin_level_entity: select.dayongdosil_setaggi_spin_level
-            detergent_entity: select.dayongdosil_setaggi_detergent_dispense_amount
-            softener_entity: select.dayongdosil_setaggi_flexible_compartment_dispense_amount
-            bubble_soak_entity: switch.dayongdosil_setaggi_bubble_soak
-            wrinkle_prevent_entity: switch.dayongdosil_setaggi_wrinkle_prevent
-            child_lock_entity: binary_sensor.dayongdosil_setaggi_child_lock
-            wrinkle_prevent_active_entity: binary_sensor.dayongdosil_setaggi_wrinkle_prevent_active
-            power_usage_entity: sensor.dayongdosil_setaggi_power
-            energy_entity: sensor.dayongdosil_setaggi_energy
-            energy_difference_entity: sensor.dayongdosil_setaggi_energy_difference
-            energy_saved_entity: sensor.dayongdosil_setaggi_energy_saved
-            power_energy_entity: sensor.dayongdosil_setaggi_power_energy
-            water_consumption_entity: sensor.dayongdosil_setaggi_water_consumption

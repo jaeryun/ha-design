@@ -17,7 +17,6 @@ const viewMappings = [
   ["climate", "dashboards/ha-design-climate.yaml"],
   ["curtain", "dashboards/ha-design-curtain.yaml"],
   ["cold-storage", "dashboards/ha-design-cold-storage.yaml"],
-  ["washer", "dashboards/ha-design-washer.yaml"],
   ["camera", "dashboards/ha-design-camera.yaml"],
   ["air-purifier", "dashboards/ha-design-air-purifier.yaml"],
   ["temp-humidity", "dashboards/ha-design-temp-humidity.yaml"],
@@ -35,7 +34,6 @@ const [sharedDashboards, domainDashboards] = await Promise.all([
   Promise.all(viewMappings.map(async ([view, path]) => [view, path, await read(path)])),
 ]);
 
-assert.equal(snapshot.find(({ view }) => view === "washer").entities.filter(({ disabled_by, classification }) => !disabled_by && !classification).length, 21, "washer coverage must retain all 21 audited entities");
 const expectedByView = new Map();
 for (const card of snapshot) {
   const entities = expectedByView.get(card.view) ?? new Set();

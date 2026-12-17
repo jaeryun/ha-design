@@ -40,7 +40,6 @@
 | 에어컨 | 표준 | entity 자동 선택 | 표준 | 표준 | 18 | 12 | 12 |
 | 커튼 | 표준 | curtain entity 자동 선택 | 표준 | 표준 | 11 | 4 | 6 |
 | 냉장 기기 | 표준 | 다중 entity용 일반 stub | 표준 | 표준 | 34 | 6 | 6 |
-| 세탁기 | 표준 | 다중 entity용 일반 stub | 표준 | 표준 | 26 | 12 | 12 |
 | 카메라 | 표준 | 일반 stub | 표준 | 표준 | 24 | 12 | 12 |
 | 공기청정기 | 표준 | switch entity 자동 선택 | 표준 | 표준 | 5 | 6 | 6 |
 | 방 온습도 | 표준 | temperature 센서 자동 선택 | 표준 | 표준 | 5 | 6 | 6 / 12 |
@@ -54,7 +53,7 @@ columns는 `6`이고, live dashboard는 `안방`이 `6`, `아기방`이 `12`이�
 
 공통 primitive와 각 카드의 상세 상태·서비스·테스트 계약은 [문서 지도](docs/README.md)에서 관리한다.
 
-냉장 기기와 세탁기는 한 장의 카드가 여러 domain의 entity를 함께 사용한다. 기존 카드의 native
+냉장 기기는 한 장의 카드가 여러 domain의 entity를 함께 사용한다. 기존 카드의 native
 visual editor는 모든 필드를 편집할 수 있지만, 새 카드 추가 시 한 entity만으로 전체 기기 구성을
 자동 발견하는 device-aware stub은 제공하지 않는다. 사용자가 visual editor에서 필요한 entity를
 선택해야 한다. 이를 “HA 표준 editor 미지원”과 혼동하지 않는다.
@@ -91,9 +90,9 @@ visual editor는 모든 필드를 편집할 수 있지만, 새 카드 추가 시
 
 ## 변경 완료 체크리스트
 
-- [ ] 아홉 카드의 `setConfig`, `hass`, `getCardSize`, `getGridOptions` 계약 유지
-- [ ] 아홉 카드의 `getConfigForm`, `getStubConfig`, picker metadata 유지
-- [ ] 홈 메뉴가 장소 다섯 view(`living-room`, `bedroom`, `baby-room`, `kitchen`, `utility-room`)와 승인된 순서를 유지
+- [ ] 여덟 카드의 `setConfig`, `hass`, `getCardSize`, `getGridOptions` 계약 유지
+- [ ] 여덟 카드의 `getConfigForm`, `getStubConfig`, picker metadata 유지
+- [ ] 홈 메뉴가 장소 네 view(`living-room`, `bedroom`, `baby-room`, `kitchen`)와 승인된 순서를 유지
 - [ ] 모든 view가 Sections이며 모든 카드가 명시적 `grid_options` 보유
 - [ ] 변경 대상 카드의 visual editor를 실제 HA에서 열어 selector·현재값·preview를 확인
 - [ ] Layout 탭 resize 저장·실측·원복

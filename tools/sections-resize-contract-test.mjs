@@ -8,20 +8,18 @@ const dashboards = await Promise.all([
   readFile(`${root}/dashboards/ha-design-inline.yaml`, "utf8"),
 ]);
 
-// 홈 메뉴는 기기 종류가 아니라 장소 중심 다섯 view이며, 순서와 경로가 계약이다.
+// 홈 메뉴는 기기 종류가 아니라 장소 중심 네 view이며, 순서와 경로가 계약이다.
 const views = [
   ["거실", "living-room"],
   ["안방", "bedroom"],
   ["아기방", "baby-room"],
   ["주방", "kitchen"],
-  ["다용도실", "utility-room"],
 ];
 const cardTypes = [
   "light",
   "climate",
   "curtain",
   "cold-storage",
-  "washer",
   "camera",
   "air-purifier",
   "temp-humidity",
@@ -41,6 +39,7 @@ for (const yaml of dashboards) {
   assert.deepEqual(titles, views.map(([title]) => title), "home menu must list locations in the approved order");
   assert.deepEqual(paths, views.map(([, path]) => path), "home menu paths must match the approved locations");
   assert.doesNotMatch(yaml, /^  - title: 전체$/m, "home menu must not keep an overview view");
+  assert.doesNotMatch(yaml, /ha-design-washer-card|utility-room/, "washer card and utility-room view were removed");
 
   for (const [, path] of views) {
     const view = viewBlock(yaml, path);

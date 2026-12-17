@@ -8,7 +8,7 @@
 - 현재 dashboard 상태와 실서버 검증 이력: [PROJECT-STATUS.md](PROJECT-STATUS.md)
 - 문서별 책임과 카드 계약: [docs/README.md](docs/README.md)
 - 새 UI의 조사·시안·승인·서브에이전트 구현·검증·배포: [서브에이전트 UI 제작·배포 가이드](docs/SUBAGENT-HA-UI-DELIVERY-GUIDE.ko.md)
-- **각 resource의 URL, ID, 구현 SHA, cache key 정본:** 아래 아홉 `dashboards/*-resource.yaml` 파일
+- **각 resource의 URL, ID, 구현 SHA, cache key 정본:** 아래 여덟 `dashboards/*-resource.yaml` 파일
 
 `PROJECT-STATUS.md`의 SHA는 날짜가 있는 검증 이력일 뿐 resource pin을 대체하지 않는다.
 
@@ -16,13 +16,12 @@
 
 ### 등록 resource
 
-Home Assistant → 설정 → 대시보드 → 리소스에서 다음 아홉 module resource를 등록한다.
+Home Assistant → 설정 → 대시보드 → 리소스에서 다음 여덟 module resource를 등록한다.
 
 - `dashboards/ha-design-light-resource.yaml`
 - `dashboards/ha-design-resource.yaml` — climate
 - `dashboards/ha-design-curtain-resource.yaml`
 - `dashboards/ha-design-cold-storage-resource.yaml`
-- `dashboards/ha-design-washer-resource.yaml`
 - `dashboards/ha-design-camera-resource.yaml`
 - `dashboards/ha-design-air-purifier-resource.yaml`
 - `dashboards/ha-design-temp-humidity-resource.yaml`
@@ -34,7 +33,7 @@ Home Assistant → 설정 → 대시보드 → 리소스에서 다음 아홉 mod
 
 ### dashboard 구성
 
-`dashboards/ha-design.yaml`과 `dashboards/ha-design-inline.yaml`은 `거실`, `안방`, `아기방`, `주방`, `다용도실` 다섯 Sections view를 정의한다. 홈 메뉴는 장소 순서가 계약이므로 view 제목·경로·순서를 임의로 바꾸지 않는다. 모든 card 인스턴스에는 `grid_options.columns`와 `grid_options.rows: auto`가 있어야 한다.
+`dashboards/ha-design.yaml`과 `dashboards/ha-design-inline.yaml`은 `거실`, `안방`, `아기방`, `주방` 네 Sections view를 정의한다. 홈 메뉴는 장소 순서가 계약이므로 view 제목·경로·순서를 임의로 바꾸지 않는다. 모든 card 인스턴스에는 `grid_options.columns`와 `grid_options.rows: auto`가 있어야 한다.
 
 `안방`과 `아기방` view는 각각 `custom:ha-design-temp-humidity-card` 한 장을 포함한다. 안방 카드는 `columns: 6`으로 안방 온·습도 센서를, 아기방 카드는 `columns: 12`로 아기방 온·습도 센서를 연결하고 두 카드 모두 `rows: auto`를 명시한다. 온습도 카드의 설정 키·기록 조회·접근성 계약은 [방 온습도 계약](docs/contracts/temp-humidity.md)이 소유한다.
 
@@ -89,7 +88,7 @@ git diff --check
 
 ### HTML browser contract와 Aside QA
 
-조명·에어컨·커튼·냉장 기기·세탁기·방 온습도·공통 picker/stable-DOM HTML contract는 위 Node
+조명·에어컨·커튼·냉장 기기·방 온습도·TV·공통 picker/stable-DOM HTML contract는 위 Node
 loop가 자동 실행하지 않는다. 도메인 계약의 정확한 `tools/*-test.html` 목록을 확인하고
 다음 절차로 실행한다.
 
@@ -100,7 +99,6 @@ loop가 자동 실행하지 않는다. 도메인 계약의 정확한 `tools/*-te
 | 에어컨 | `tools/climate-interaction-test.html`, `tools/climate-modal-test.html` |
 | 커튼 | `tools/curtain-visual-test.html` |
 | 냉장 기기 | `tools/cold-storage-interaction-test.html` |
-| 세탁기 | `tools/washer-interaction-test.html` |
 | 방 온습도 | `tools/temp-humidity-interaction-test.html` |
 | TV | `tools/tv-interaction-test.html` |
 | 카메라 | `tools/camera-history-browser-test.mjs`가 `tools/camera-history-browser-test.html`과 `tools/camera-interaction-test.html`을 실행 |

@@ -26,7 +26,7 @@
 | 현재 dashboard entity mapping | `dashboards/ha-design.yaml`, `dashboards/ha-design-inline.yaml` |
 | 회귀 규칙 | `tools/*test.mjs`, 관련 browser contract |
 
-현재 native dashboard는 장소 다섯 Sections view와 아홉 Lovelace module resource를 사용한다. 홈 메뉴 순서는 `거실` → `안방` → `아기방` → `주방` → `다용도실`이고 `전체` 요약 view는 없다.
+현재 native dashboard는 장소 네 Sections view와 여덟 Lovelace module resource를 사용한다. 홈 메뉴 순서는 `거실` → `안방` → `아기방` → `주방`이고 `전체` 요약 view는 없다.
 
 | 장소 view | 배치 카드 | Resource 파일 |
 |---|---|---|
@@ -34,7 +34,6 @@
 | `bedroom` (안방) | `ha-design-light-card`, `ha-design-climate-card`, `ha-design-curtain-card`, `ha-design-temp-humidity-card` | `ha-design-light-resource.yaml`, `ha-design-resource.yaml`, `ha-design-curtain-resource.yaml`, `ha-design-temp-humidity-resource.yaml` |
 | `baby-room` (아기방) | `ha-design-camera-card`, `ha-design-temp-humidity-card` | `ha-design-camera-resource.yaml`, `ha-design-temp-humidity-resource.yaml` |
 | `kitchen` (주방) | `ha-design-cold-storage-card` | `ha-design-cold-storage-resource.yaml` |
-| `utility-room` (다용도실) | `ha-design-washer-card` | `ha-design-washer-resource.yaml` |
 
 전체 dashboard의 기준은 `dashboards/ha-design.yaml`과 `dashboards/ha-design-inline.yaml`이다. 개별 `dashboards/ha-design-*.yaml`은 live view를 정의하지 않고 도메인별 카드 선언과 entity coverage를 소유하므로, 전체 YAML을 조각 파일로 덮어쓰지 않는다.
 
@@ -113,7 +112,7 @@ UI는 entity ID, capability, `unknown`, `unavailable`, `0`의 의미를 추측�
 - `DESIGN-ANALYSIS.md`와 `reference-images/img_00.jpg`~`img_14.jpg`에서 hierarchy, 상태 문장, hero, row grammar를 추출한다.
 - 제품 hero는 discovery에서 실제 모델을 확정한 뒤 제조사 공식 이미지·라이선스·사용 URL을 기록한다.
 - 외부 레퍼런스는 정보 구조와 interaction 원리만 참고한다. 승인되지 않은 타 제품 사진, CSS 모형, 레퍼런스 화면 복제는 production hero로 쓰지 않는다.
-- 기존 `tools/cold-storage-hero-variants.html`, `tools/washer-hero-variants.html`, `tools/camera-time-history-variants.html`의 비교 표면을 우선 재사용한다.
+- 기존 `tools/cold-storage-hero-variants.html`, `tools/camera-time-history-variants.html`의 비교 표면을 우선 재사용한다.
 
 ### 4.2 HTML variant 규칙
 
@@ -208,7 +207,6 @@ git diff --check
 | 에어컨 | `tools/climate-deployment-test.mjs`, `tools/climate-interaction-test.html`, `tools/climate-modal-test.html`, `tools/stable-dom-test.html` |
 | 커튼 | `tools/curtain-card-test.mjs`, `tools/curtain-motion-test.mjs`, `tools/curtain-deployment-test.mjs`, `tools/curtain-visual-test.html` |
 | 냉장 기기 | `tools/cold-storage-contract-test.mjs`, `tools/cold-storage-interaction-test.html` |
-| 세탁기 | `tools/washer-deployment-test.mjs`, `tools/washer-state-test.mjs`, `tools/washer-interaction-test.html` |
 | 방 온습도 | `tools/temp-humidity-card-test.mjs`, `tools/temp-humidity-deployment-test.mjs`, `tools/temp-humidity-interaction-test.html` |
 | picker/editor/Sections | `tools/card-picker-test.html`, `tools/sections-resize-contract-test.mjs` |
 | camera | `tools/camera-deployment-test.mjs`, `tools/camera-events-test.mjs`, `tools/camera-ptz-test.mjs`, `tools/camera-recording-player-test.mjs`, `tools/camera-native-fullscreen-test.mjs`, `tools/camera-history-browser-test.mjs` |
