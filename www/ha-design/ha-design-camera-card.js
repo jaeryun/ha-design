@@ -2,10 +2,10 @@ import {
   deviceCompactStyles,
   patchCardDom,
 } from "./ha-design-device-compact.js?v=camera-native-lifecycle-20260902-1";
-import { CAMERA_REQUIRED_FIELDS, cameraConfigForm } from "./ha-design-camera-card.config.js?v=camera-tapo-events-20261011-1";
+import { CAMERA_REQUIRED_FIELDS, cameraConfigForm } from "./ha-design-camera-card.config.js?v=camera-optional-privacy-20261217-1";
 import { CameraEventController } from "./ha-design-camera-event-controller.js?v=camera-tapo-events-20261011-1";
 import { renderCameraHistoryView } from "./ha-design-camera-events.template.js?v=camera-tapo-events-20261011-1";
-import { renderCameraCard } from "./ha-design-camera-card.template.js?v=camera-tapo-events-20261011-1";
+import { renderCameraCard } from "./ha-design-camera-card.template.js?v=camera-optional-privacy-20261217-1";
 import { configureCameraHistoryPlayer } from "./ha-design-camera-recording-player.js?v=camera-visual-trim-20261011-1";
 import { cameraCardStyles } from "./ha-design-camera-card.styles.js?v=camera-history-dvr-20260926-1";
 import { cameraEventStyles } from "./ha-design-camera-events.styles.js?v=camera-tapo-events-20261011-1";

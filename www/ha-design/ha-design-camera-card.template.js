@@ -81,13 +81,13 @@ export const renderCameraView = ({ config, hass, dialogOpen }) => {
         <div class="live-toolbar"><span><strong>실시간 영상</strong><small>${escapeDeviceText(liveStatus)}</small></span><div><button type="button" data-action="snapshot">사진 저장</button></div></div>
       </section>
       <div class="detail-body">
-        <section class="control-section">
+        ${config.privacy_entity ? `<section class="control-section">
           ${sectionHeading({
             iconName: "privacy",
             title: "촬영 일시 중지",
             action: switchButton({ action: "privacy", checked: privacyOn, label: "촬영 일시 중지", entityId: config.privacy_entity }),
           })}
-        </section>
+        </section>` : ""}
         ${ptzAvailable ? `<section class="control-section">
           ${sectionHeading({ iconName: "direction", title: "방향 조절", description: privacyOn ? "촬영 중지 중에는 사용할 수 없어요" : "" })}
           <div class="ptz-layout">

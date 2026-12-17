@@ -55,8 +55,14 @@ const entityIds = [
 ];
 const c120EntityIds = [
   "camera.c120",
-  "switch.agikamera_privacy",
   "switch.c120_recordings",
+];
+// live HA에서 unavailable인 Tapo 엔티티는 카드 설정에서 뺀다. 아기 카메라는 privacy 행을 숨긴다.
+const unavailableEntityIds = [
+  "binary_sensor.geosil_geosilkamera_kamera1_person_detection",
+  "switch.agikamera_privacy",
+  "binary_sensor.agi_agikamera_cell_motion_detection",
+  "binary_sensor.agi_agikamera_person_detection",
 ];
 
 for (const source of [fullDashboard, inlineDashboard]) {
@@ -80,6 +86,7 @@ for (const source of [dashboard, fullDashboard, inlineDashboard]) {
   for (const entityId of entityIds) assert.ok(source.includes(entityId));
   assert.doesNotMatch(source, /(?:movement_angle|move_(?:up|down|left|right))_2\b/);
   for (const entityId of c120EntityIds) assert.ok(source.includes(entityId));
+  for (const entityId of unavailableEntityIds) assert.ok(!source.includes(entityId), `${entityId} must not be referenced`);
 }
 
 

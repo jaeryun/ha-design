@@ -8,7 +8,7 @@
 - 현재 dashboard 상태와 실서버 검증 이력: [PROJECT-STATUS.md](PROJECT-STATUS.md)
 - 문서별 책임과 카드 계약: [docs/README.md](docs/README.md)
 - 새 UI의 조사·시안·승인·서브에이전트 구현·검증·배포: [서브에이전트 UI 제작·배포 가이드](docs/SUBAGENT-HA-UI-DELIVERY-GUIDE.ko.md)
-- **각 resource의 URL, ID, 구현 SHA, cache key 정본:** 아래 여덟 `dashboards/*-resource.yaml` 파일
+- **각 resource의 URL, ID, 구현 SHA, cache key 정본:** 아래 아홉 `dashboards/*-resource.yaml` 파일
 
 `PROJECT-STATUS.md`의 SHA는 날짜가 있는 검증 이력일 뿐 resource pin을 대체하지 않는다.
 
@@ -16,7 +16,7 @@
 
 ### 등록 resource
 
-Home Assistant → 설정 → 대시보드 → 리소스에서 다음 여덟 module resource를 등록한다.
+Home Assistant → 설정 → 대시보드 → 리소스에서 다음 아홉 module resource를 등록한다.
 
 - `dashboards/ha-design-light-resource.yaml`
 - `dashboards/ha-design-resource.yaml` — climate
@@ -26,6 +26,7 @@ Home Assistant → 설정 → 대시보드 → 리소스에서 다음 여덟 mod
 - `dashboards/ha-design-camera-resource.yaml`
 - `dashboards/ha-design-air-purifier-resource.yaml`
 - `dashboards/ha-design-temp-humidity-resource.yaml`
+- `dashboards/ha-design-tv-resource.yaml`
 
 각 URL은 배포할 구현의 40자리 commit SHA와 cache-bust query에 고정한다. branch URL이나 움직이는 `main` URL을 live resource에 사용하지 않는다. 공통 compact를 공유하는 조명과 에어컨은 같은 구현 SHA를 사용한다.
 
@@ -101,6 +102,7 @@ loop가 자동 실행하지 않는다. 도메인 계약의 정확한 `tools/*-te
 | 냉장 기기 | `tools/cold-storage-interaction-test.html` |
 | 세탁기 | `tools/washer-interaction-test.html` |
 | 방 온습도 | `tools/temp-humidity-interaction-test.html` |
+| TV | `tools/tv-interaction-test.html` |
 | 카메라 | `tools/camera-history-browser-test.mjs`가 `tools/camera-history-browser-test.html`과 `tools/camera-interaction-test.html`을 실행 |
 
 1. 저장소 root의 persistent terminal에서 로컬 server를 시작한다.

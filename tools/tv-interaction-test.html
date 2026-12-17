@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TV interaction test</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 12px;
+      background: #F0EDE7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    ha-design-tv-card,
+    #result {
+      display: block;
+      inline-size: min(100%, 520px);
+      margin-inline: auto;
+    }
+    #result { margin-block: 12px; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <ha-design-tv-card id="card"></ha-design-tv-card>
+  <output id="result">RUNNING</output>
+  <script type="module">
+    import "../www/ha-design/ha-design-tv-card.js?interaction-test=1";
+
+    const entity = "media_player.geosil_tv_kq75qd70afxkr";
+    const calls = [];
+    const confirms = [];
+    let confirmAnswer = false;
+    window.confirm = (message) => { confirms.push(message); return confirmAnswer; };
+    const card = document.querySelector("#card");
+    const result = document.querySelector("#result");
+    // 2026-12-17 live samsungtv 속성: supported_features 24381(켜기 없음), 현재 입력·볼륨 값 미보고.
+    const makeHass = (state, attributes = {}) => ({
+      states: {
+        [entity]: {
+          entity_id: entity,
+          state,
+          attributes: {
+            source_list: ["TV", "HDMI"],
+            is_volume_muted: false,
+            device_class: "tv",
+            friendly_name: "거실 TV (KQ75QD70AFXKR)",
+            supported_features: 24381,
+            ...attributes,
+          },
+        },
+      },
+      callService(domain, service, data) {
+        calls.push({ domain, service, data });
+      },
+    });
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+
+    await card._modulePromise;
+    card.setConfig({ entity, title: "거실 TV", eyebrow: "SAMSUNG · QLED TV", model_name: "KQ75QD70AFXKR" });
+
+    try {
+      card.hass = makeHass("on");
+      const launcher = card.shadowRoot.querySelector("[data-action='open']");
+      assert(launcher, "compact launcher is missing");
+      assert(launcher.getBoundingClientRect().height === 164, "compact card does not preserve the 164px contract");
+      assert(launcher.querySelector(".device-compact-badge").textContent === "켜짐", "on badge is missing");
+      assert(!launcher.querySelector("button"), "compact card exposes a nested control");
+
+      launcher.click();
+      const dialog = card.shadowRoot.querySelector("dialog");
+      assert(dialog?.open, "compact card did not open details");
+      assert(document.documentElement.style.overflow === "hidden", "open dialog did not lock document scroll");
+      assert(!dialog.querySelector("[data-action='power-on']") && !dialog.textContent.includes("켜기 요청"), "turn on control must not exist");
+      assert(dialog.textContent.includes("TV 켜기는 지원하지 않아요"), "missing turn-on limitation note");
+      for (const button of dialog.querySelectorAll("button")) {
+        assert(button.getBoundingClientRect().height >= 44, `hit area under 44px: ${button.dataset.action}`);
+      }
+
+      dialog.querySelector("[data-action='volume-up']").click();
+      dialog.querySelector("[data-action='volume-down']").click();
+      const mute = dialog.querySelector("[data-action='mute']");
+      assert(mute.getAttribute("role") === "switch" && mute.getAttribute("aria-checked") === "false", "mute state is not reflected");
+      mute.click();
+      dialog.querySelector("[data-action='source'][data-source='HDMI']").click();
+      assert(JSON.stringify(calls) === JSON.stringify([
+        { domain: "media_player", service: "volume_up", data: { entity_id: entity } },
+        { domain: "media_player", service: "volume_down", data: { entity_id: entity } },
+        { domain: "media_player", service: "volume_mute", data: { entity_id: entity, is_volume_muted: true } },
+        { domain: "media_player", service: "select_source", data: { entity_id: entity, source: "HDMI" } },
+      ]), `unexpected service calls ${JSON.stringify(calls)}`);
+      assert([...dialog.querySelectorAll("[data-action='source']")].every((button) => button.getAttribute("aria-pressed") === "false"), "unknown current source must not be shown as selected");
+
+      calls.length = 0;
+      dialog.querySelector("[data-action='power-off']").click();
+      assert(confirms.at(-1)?.includes("다시 켤 수 없어요"), "power off confirmation must warn about turn on");
+      assert(calls.length === 0, "cancelled power off still called a service");
+      confirmAnswer = true;
+      dialog.querySelector("[data-action='power-off']").click();
+      assert(calls.length === 1 && calls[0].service === "turn_off" && calls[0].domain === "media_player", "power off did not call media_player.turn_off");
+
+      card.hass = makeHass("on", { is_volume_muted: true, source: "HDMI" });
+      const refreshed = card.shadowRoot.querySelector("dialog");
+      assert(refreshed.open, "state refresh closed details");
+      assert(refreshed.querySelector("[data-action='mute']").getAttribute("aria-checked") === "true", "muted state is not reflected");
+      assert(refreshed.querySelector("[data-source='HDMI']").getAttribute("aria-pressed") === "true", "reported source is not shown");
+
+      calls.length = 0;
+      card.hass = makeHass("off");
+      const offDialog = card.shadowRoot.querySelector("dialog");
+      assert(card.shadowRoot.querySelector(".device-compact-badge").textContent === "꺼짐", "off badge is missing");
+      for (const action of ["power-off", "volume-up", "volume-down", "mute", "source"]) {
+        for (const button of offDialog.querySelectorAll(`[data-action='${action}']`)) {
+          assert(button.disabled, `${action} must be disabled while off`);
+          button.click();
+        }
+      }
+      assert(calls.length === 0, "off TV still called services");
+
+      card.hass = makeHass("unavailable");
+      assert(card.shadowRoot.querySelector(".device-compact-badge").textContent === "확인 필요", "unavailable badge is missing");
+
+      card.shadowRoot.querySelector("[data-action='close']").click();
+      await new Promise(requestAnimationFrame);
+      assert(card.shadowRoot.activeElement?.dataset.action === "open", "dialog did not restore launcher focus");
+      assert(!document.documentElement.style.overflow, "closed dialog did not restore document scroll");
+
+      document.body.dataset.result = "pass";
+      result.textContent = "PASS\nTV 상세 열기·닫기\n볼륨·음소거·입력 전환\n끄기 확인\n꺼짐·확인 필요 비활성화\n켜기 미제공";
+    } catch (error) {
+      document.body.dataset.result = "fail";
+      result.textContent = `FAIL\n${error.message}`;
+    }
+  </script>
+</body>
+</html>

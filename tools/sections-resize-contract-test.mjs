@@ -25,6 +25,7 @@ const cardTypes = [
   "camera",
   "air-purifier",
   "temp-humidity",
+  "tv",
 ];
 
 const viewBlock = (yaml, path) => {

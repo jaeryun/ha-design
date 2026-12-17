@@ -83,6 +83,38 @@ for (const [key, entityId] of [
 ]) {
   assert.match(dashboard, new RegExp(`${key}:\\s+${entityId.replaceAll(".", "\\.")}$`, "m"));
 }
+// LocalThings 신규 기능 매핑. 진단·비활성·값 없는 항목(연결 모드, 마지막 응답, 선반 수, 알람 코드,
+// 펌웨어, 자가 점검 오류, 야간 조명 시각)은 카드에 연결하지 않는다.
+for (const [key, entityId] of [
+  ["cabinet_light_entity", "switch.jubang_naengjanggo_cabinet_light"],
+  ["cabinet_brightness_entity", "select.jubang_naengjanggo_cabinet_brightness"],
+  ["brighten_gradually_entity", "switch.jubang_naengjanggo_brighten_gradually"],
+  ["night_light_entity", "switch.jubang_naengjanggo_night_lighting_schedule"],
+  ["night_brightness_entity", "select.jubang_naengjanggo_night_brightness"],
+  ["sound_entity", "switch.jubang_naengjanggo_sound"],
+  ["door_alarm_entity", "select.jubang_naengjanggo_door_alarm"],
+  ["ai_energy_entity", "select.jubang_naengjanggo_ai_energy_mode_level"],
+  ["self_check_status_entity", "sensor.jubang_naengjanggo_self_check_status"],
+  ["self_check_result_entity", "sensor.jubang_naengjanggo_self_check_result"],
+  ["self_check_button_entity", "button.jubang_naengjanggo_start_self_check"],
+  ["sound_entity", "switch.jubang_gimcinaengjanggo_sound"],
+  ["self_check_status_entity", "sensor.jubang_gimcinaengjanggo_self_check_status"],
+  ["self_check_result_entity", "sensor.jubang_gimcinaengjanggo_self_check_result"],
+  ["self_check_button_entity", "button.jubang_gimcinaengjanggo_start_self_check"],
+  ["mode_entity", "select.jubang_naengjanggo_flex_zone_mode"],
+]) {
+  assert.match(dashboard, new RegExp(`${key}:\\s+${entityId.replaceAll(".", "\\.")}$`, "m"));
+}
+for (const zone of ["sangkan", "jungkan", "hakan"]) {
+  assert.match(dashboard, new RegExp(`mode_entity:\\s+select\\.jubang_gimcinaengjanggo_${zone}_storage_mode$`, "m"));
+  assert.match(dashboard, new RegExp(`ripening_status_entity:\\s+sensor\\.jubang_gimcinaengjanggo_${zone}_ripening_status$`, "m"));
+  assert.match(dashboard, new RegExp(`ripening_remaining_entity:\\s+sensor\\.jubang_gimcinaengjanggo_${zone}_ripening_time_remaining$`, "m"));
+}
+assert.match(dashboard, /- binary_sensor\.jubang_gimcinaengjanggo_sangkan_open$/m);
+assert.doesNotMatch(
+  dashboard,
+  /_(?:connection_mode|last_response|rack_count|alarm_code|firmware_update_available|self_check_error)\b|time\.jubang_/,
+);
 // SmartThings 구간 증분 센서는 LocalThings에 없다. energy_difference는 미제공이다.
 assert.doesNotMatch(dashboard, /energy_difference_entity/);
 assert.doesNotMatch(dashboard, /sensor\.jubang_(?:gimci)?naengjanggo_(?:energy_difference|power_energy|energy_saved)$/m);

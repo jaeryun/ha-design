@@ -14,10 +14,17 @@
 <body>
   <main><pre id="result">RUNNING</pre></main>
   <script type="module">
-    import "../www/ha-design/ha-design-cold-storage-card.js?interaction-test=2";
+    import "../www/ha-design/ha-design-cold-storage-card.js?interaction-test=3";
 
     const calls = [];
-    window.confirm = () => true;
+    const confirms = [];
+    let confirmAnswer = true;
+    window.confirm = (message) => { confirms.push(message); return confirmAnswer; };
+    const translations = {
+      "select.door_alarm": { "1": "알림음 1", "2": "알림음 2", "3": "알림음 3", "4": "알림음 4" },
+      "select.cabinet_brightness": { "33": "낮음", "66": "중간", "100": "높음" },
+      "select.upper_mode": { storage_freezer_normal: "냉동", kimchi_storage_normal: "김치" },
+    };
     const hass = {
       states: {
         "sensor.fridge": { state: "2", attributes: { unit_of_measurement: "°C" } },
@@ -41,6 +48,24 @@
         "sensor.kimchi_energy": { state: "12", attributes: { unit_of_measurement: "kWh" } },
         "sensor.kimchi_power_energy_total": { state: "48.59", attributes: { unit_of_measurement: "kWh", state_class: "total_increasing" } },
         "sensor.kimchi_saved_total": { state: "8.39", attributes: { unit_of_measurement: "kWh", state_class: "total_increasing" } },
+        "select.flex_zone": { state: "CV_TTYPE_KIMCHI_NORMAL_18 K", attributes: { options: ["CV_TTYPE_FREEZER_18 K", "CV_TTYPE_COOL_18 K", "CV_TTYPE_KIMCHI_NORMAL_18 K"] } },
+        "switch.cabinet_light": { state: "off", attributes: {} },
+        "select.cabinet_brightness": { state: "100", attributes: { options: ["33", "66", "100"] } },
+        "switch.sound": { state: "on", attributes: {} },
+        "select.door_alarm": { state: "1", attributes: { options: ["1", "2", "3", "4"] } },
+        "select.ai_energy": { state: "1", attributes: { options: ["1", "2"] } },
+        "sensor.self_check_status": { state: "Ready", attributes: {} },
+        "sensor.self_check_result": { state: "Success", attributes: {} },
+        "button.self_check": { state: "unknown", attributes: {} },
+        "select.upper_mode": { state: "storage_freezer_normal", attributes: { options: ["kimchi_storage_normal", "storage_freezer_normal", "STORAGE_VEGETABLE"] } },
+        "sensor.upper_ripening": { state: "Off", attributes: {} },
+        "sensor.upper_remaining": { state: "0", attributes: {} },
+        "select.lower_mode": { state: "unavailable", attributes: { options: ["kimchi_storage_normal"] } },
+        "switch.night_light": { state: "unavailable", attributes: {} },
+      },
+      formatEntityState(stateObj, value = stateObj.state) {
+        const entityId = Object.keys(this.states).find((id) => this.states[id] === stateObj);
+        return translations[entityId]?.[value] ?? value;
       },
       callService(domain, service, data) { calls.push({ domain, service, data }); },
     };
@@ -131,10 +156,109 @@
     }
     check(!energyOnlyError, "zone 없이 누적 에너지 하나만 있는 구성이 설정 오류를 냄");
 
+    // LocalThings 신규 기능: 칸별 보관 모드, 조명, 편의 설정, 자가 점검.
+    const featureCard = createCard({
+      kind: "refrigerator",
+      title: "LocalThings 냉장고",
+      zones: [{ name: "냉장실", entity: "sensor.fridge" }],
+      storage_zones: [{ name: "맞춤 보관실", mode_entity: "select.flex_zone" }],
+      cabinet_light_entity: "switch.cabinet_light",
+      cabinet_brightness_entity: "select.cabinet_brightness",
+      night_light_entity: "switch.night_light",
+      sound_entity: "switch.sound",
+      door_alarm_entity: "select.door_alarm",
+      ai_energy_entity: "select.ai_energy",
+      self_check_status_entity: "sensor.self_check_status",
+      self_check_result_entity: "sensor.self_check_result",
+      self_check_button_entity: "button.self_check",
+    });
+    const kimchiZones = createCard({
+      kind: "kimchi",
+      title: "칸별 김치냉장고",
+      door_entities: ["binary_sensor.fridge_door"],
+      power_entity: "sensor.kimchi_power",
+      storage_zones: [
+        { name: "상칸", mode_entity: "select.upper_mode", ripening_status_entity: "sensor.upper_ripening", ripening_remaining_entity: "sensor.upper_remaining" },
+        { name: "하칸", mode_entity: "select.lower_mode" },
+      ],
+    });
+    const featureRoot = featureCard.shadowRoot;
+    featureRoot.querySelector(".cold-launcher").click();
+    const featureText = featureRoot.querySelector(".detail-body").textContent.replace(/\s+/g, " ");
+    for (const label of ["칸별 보관 모드", "맞춤 보관실", "김치", "조명", "내부 조명", "내부 조명 밝기", "야간 조명 일정", "편의 설정", "소리", "문 열림 알림", "AI 절약 모드", "자가 점검", "대기", "정상"]) {
+      check(featureText.includes(label), `신규 기능 라벨 누락: ${label}`);
+    }
+    check(!featureText.includes("CV_TTYPE"), "맞춤 보관실 원시 모드 값이 노출됨");
+    const flexSelect = featureRoot.querySelector('select[data-action="storage-mode"]');
+    check([...flexSelect.options].map((option) => option.textContent).join(",") === "냉동,냉장,김치", "맞춤 보관실 옵션 라벨 불일치");
+    check(flexSelect.value === "CV_TTYPE_KIMCHI_NORMAL_18 K", "맞춤 보관실 현재 모드가 선택되지 않음");
+    const doorAlarmButtons = [...featureRoot.querySelectorAll('[data-entity="select.door_alarm"]')];
+    check(doorAlarmButtons.map((button) => button.textContent.trim()).join(",") === "알림음 1,알림음 2,알림음 3,알림음 4", "문 열림 알림 HA 번역 라벨 불일치");
+    check(doorAlarmButtons[0].getAttribute("aria-checked") === "true", "문 열림 알림 현재값 표시 누락");
+    check([...featureRoot.querySelectorAll('[data-entity="select.ai_energy"]')].map((button) => button.textContent.trim()).join(",") === "1단계,2단계", "AI 절약 모드 단계 라벨 불일치");
+    check(featureRoot.querySelector('[data-entity="switch.night_light"]').disabled, "unavailable 야간 조명이 비활성화되지 않음");
+
+    calls.length = 0;
+    confirms.length = 0;
+    confirmAnswer = false;
+    flexSelect.value = "CV_TTYPE_COOL_18 K";
+    flexSelect.dispatchEvent(new Event("change"));
+    check(confirms.length === 1 && confirms[0].includes("맞춤 보관실") && confirms[0].includes("냉장"), "보관 모드 변경 확인 문구 누락");
+    check(calls.length === 0, "확인 취소 뒤에도 보관 모드 서비스가 호출됨");
+    check(flexSelect.value === "CV_TTYPE_KIMCHI_NORMAL_18 K", "확인 취소 뒤 select가 현재 모드로 돌아가지 않음");
+    confirmAnswer = true;
+    flexSelect.value = "CV_TTYPE_COOL_18 K";
+    flexSelect.dispatchEvent(new Event("change"));
+    check(calls.some((call) => call.domain === "select" && call.service === "select_option" && call.data.entity_id === "select.flex_zone" && call.data.option === "CV_TTYPE_COOL_18 K"), "맞춤 보관실 select_option 누락");
+    check(flexSelect.value === "CV_TTYPE_KIMCHI_NORMAL_18 K", "요청만으로 보관 모드를 낙관적으로 바꿈");
+
+    featureRoot.querySelector('[data-entity="switch.cabinet_light"]').click();
+    featureRoot.querySelector('[data-entity="switch.sound"]').click();
+    featureRoot.querySelector('[data-entity="select.cabinet_brightness"][data-value="33"]').click();
+    featureRoot.querySelector('[data-entity="select.door_alarm"][data-value="1"]').click();
+    featureRoot.querySelector('[data-entity="select.ai_energy"][data-value="2"]').click();
+    featureRoot.querySelector('[data-entity="switch.night_light"]').click();
+    check(calls.some((call) => call.domain === "switch" && call.service === "turn_on" && call.data.entity_id === "switch.cabinet_light"), "내부 조명 켜기 누락");
+    check(calls.some((call) => call.domain === "switch" && call.service === "turn_off" && call.data.entity_id === "switch.sound"), "소리 끄기 누락");
+    check(calls.some((call) => call.service === "select_option" && call.data.entity_id === "select.cabinet_brightness" && call.data.option === "33"), "내부 조명 밝기 변경 누락");
+    check(calls.some((call) => call.service === "select_option" && call.data.entity_id === "select.ai_energy" && call.data.option === "2"), "AI 절약 모드 단계 변경 누락");
+    check(!calls.some((call) => call.data.entity_id === "select.door_alarm"), "현재값과 같은 문 열림 알림을 다시 요청함");
+    check(!calls.some((call) => call.data.entity_id === "switch.night_light"), "unavailable 야간 조명이 서비스를 호출함");
+
+    confirms.length = 0;
+    featureRoot.querySelector('[data-action="self-check"]').click();
+    check(confirms.some((message) => message.includes("자가 점검")), "자가 점검 확인 문구 누락");
+    check(calls.some((call) => call.domain === "button" && call.service === "press" && call.data.entity_id === "button.self_check"), "자가 점검 button.press 누락");
+
+    // patchCardDom 뒤에도 사용자가 바꾼 select가 HA 상태로 다시 맞춰져야 한다.
+    flexSelect.value = "CV_TTYPE_FREEZER_18 K";
+    featureCard.hass = hass;
+    check(featureRoot.querySelector('select[data-action="storage-mode"]').value === "CV_TTYPE_KIMCHI_NORMAL_18 K", "hass 갱신 뒤 보관 모드 select가 상태와 다름");
+    featureRoot.querySelector('[data-action="dismiss"]').click();
+
+    const zoneRoot = kimchiZones.shadowRoot;
+    const zoneText = zoneRoot.querySelector(".storage-grid").textContent.replace(/\s+/g, " ");
+    check(zoneText.includes("상칸") && zoneText.includes("냉동") && zoneText.includes("숙성 · 숙성 안 함"), "김치냉장고 칸 모드·숙성 상태 표시 누락");
+    check(!zoneText.includes("남은 시간"), "숙성하지 않는 칸에 남은 시간이 표시됨");
+    check([...zoneRoot.querySelectorAll('select[data-entity="select.upper_mode"] option')].map((option) => option.textContent).join(",") === "김치,냉동,채소", "김치냉장고 칸 옵션 라벨 불일치");
+    check(zoneRoot.querySelector('select[data-entity="select.lower_mode"]').disabled, "unavailable 칸 모드가 비활성화되지 않음");
+    hass.states["sensor.upper_ripening"] = { state: "Ripening", attributes: {} };
+    hass.states["sensor.upper_remaining"] = { state: "12", attributes: {} };
+    kimchiZones.hass = hass;
+    check(zoneRoot.querySelector(".storage-grid").textContent.includes("남은 시간 12"), "숙성 중 남은 시간이 표시되지 않음");
+
+    let storageZoneError = null;
+    try {
+      createCard({ kind: "kimchi", power_entity: "sensor.kimchi_power", storage_zones: [{ name: "상칸", mode_entity: "sensor.upper_ripening" }] });
+    } catch (error) {
+      storageZoneError = error;
+    }
+    check(storageZoneError, "select가 아닌 storage_zones mode_entity를 허용함");
+
     document.body.dataset.result = failures.length ? "fail" : "pass";
     document.querySelector("#result").textContent = failures.length
       ? `FAIL\n${failures.join("\n")}`
-      : "PASS\n냉장고 모달\n현재·목표 온도\n급속냉각·급속냉동\n냉장고·김치냉장고 에너지(누적 지표)\n김치냉장고 문 상태\n보관 모드";
+      : "PASS\n냉장고 모달\n현재·목표 온도\n급속냉각·급속냉동\n냉장고·김치냉장고 에너지(누적 지표)\n김치냉장고 문 상태\n보관 모드\nLocalThings 칸별 보관 모드·조명·편의 설정·자가 점검";
   </script>
 </body>
 </html>

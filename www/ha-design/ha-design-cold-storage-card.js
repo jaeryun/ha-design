@@ -4,7 +4,7 @@ import {
   patchCardDom,
   renderDeviceCompact,
 } from "./ha-design-device-compact.js?v=adaptive-compact-20260827-1";
-import { coldStorageConfigForm } from "./ha-design-cold-storage-card.config.js?v=localthings-energy-20261217-1";
+import { coldStorageConfigForm } from "./ha-design-cold-storage-card.config.js?v=localthings-features-20261217-1";
 
 const KIND_DEFAULTS = {
   refrigerator: {
@@ -27,8 +27,49 @@ const ENERGY_METRICS = [
   { key: "energy_saved_entity", label: "누적 절약 에너지" },
 ];
 
+// LocalThings 신규 기능. 설정된 키만 렌더링하고, 상태를 읽을 수 없으면 비활성화한다.
+const LIGHTING_CONTROLS = [
+  { key: "cabinet_light_entity", label: "내부 조명", icon: "light" },
+  { key: "cabinet_brightness_entity", label: "내부 조명 밝기", icon: "light" },
+  { key: "brighten_gradually_entity", label: "서서히 밝아짐", icon: "light" },
+  { key: "night_light_entity", label: "야간 조명 일정", icon: "moon" },
+  { key: "night_brightness_entity", label: "야간 조명 밝기", icon: "moon" },
+];
+const SETTING_CONTROLS = [
+  { key: "sound_entity", label: "소리", icon: "sound" },
+  { key: "door_alarm_entity", label: "문 열림 알림", icon: "bell" },
+  { key: "ai_energy_entity", label: "AI 절약 모드", icon: "leaf", optionSuffix: "단계" },
+];
+const SEGMENT_OPTION_LIMIT = 4;
+// HA 번역이 없는 LocalThings 원시 값만 보완한다. 번역이 있으면 hass.formatEntityState가 우선이다.
+const RAW_VALUE_LABELS = {
+  "CV_TTYPE_FREEZER_18 K": "냉동",
+  "CV_TTYPE_SOFT_FREEZER_18 K": "소프트 냉동",
+  "CV_TTYPE_COOL_18 K": "냉장",
+  "CV_TTYPE_RF9000 A_BEER_WHITEWINE": "맥주·화이트 와인",
+  "CV_TTYPE_KIMCHI_COLD_18 K": "김치 강",
+  "CV_TTYPE_KIMCHI_NORMAL_18 K": "김치",
+  "CV_TTYPE_KIMCHI_WARM_18 K": "김치 약",
+  KIMCHI_STORAGE_LOW_SALT: "저염 김치",
+  STORAGE_VEGETABLE: "채소",
+  Off: "숙성 안 함",
+  Ready: "대기",
+  Running: "점검 중",
+  Success: "정상",
+  Fail: "이상 발견",
+};
+
 const isDoorOpen = (state) => ["on", "open", "opening"].includes(state);
 const entityState = (hass, entityId) => hass?.states?.[entityId];
+const isUnreadable = (state) => !state || ["unknown", "unavailable"].includes(state.state);
+const valueLabel = (hass, state, value, suffix = "") => {
+  if (value == null) return "—";
+  const formatted = state && hass?.formatEntityState ? hass.formatEntityState(state, value) : value;
+  if (formatted && formatted !== value) return formatted;
+  return RAW_VALUE_LABELS[value] ?? `${value}${suffix}`;
+};
+const stateLabel = (hass, state) =>
+  isUnreadable(state) ? "—" : valueLabel(hass, state, state.state);
 const formatMeasurement = (state, fallbackUnit = "") => {
   if (!state || ["unknown", "unavailable"].includes(state.state)) return "—";
   const value = Number(state.state);
@@ -103,6 +144,13 @@ class HaDesignColdStorageCard extends HTMLElement {
     if (zones.some((zone) => !zone?.entity || !zone?.name)) {
       throw new Error("각 zone에는 name과 entity가 필요합니다");
     }
+    const storageZones = config?.storage_zones ?? [];
+    if (!Array.isArray(storageZones)) {
+      throw new Error("storage_zones는 배열이어야 합니다");
+    }
+    if (storageZones.some((zone) => !zone?.name || !zone?.mode_entity?.startsWith("select."))) {
+      throw new Error("각 storage_zones 항목에는 name과 select mode_entity가 필요합니다");
+    }
     if (zones.length === 0 && !ENERGY_METRICS.some(({ key }) => config?.[key])) {
       throw new Error("zones 또는 에너지 엔티티 설정이 필요합니다");
     }
@@ -170,6 +218,38 @@ class HaDesignColdStorageCard extends HTMLElement {
     const quickFreezeAvailable = quickFreeze && ["on", "off"].includes(quickFreeze.state);
     const modeAvailable = mode && !["unknown", "unavailable"].includes(mode.state);
     const modeOptions = this._config.mode_options ?? mode?.attributes?.options ?? [];
+    const storageZones = (this._config.storage_zones ?? []).map((zone) => {
+      const modeState = entityState(this._hass, zone.mode_entity);
+      const ripening = entityState(this._hass, zone.ripening_status_entity);
+      const remaining = entityState(this._hass, zone.ripening_remaining_entity);
+      const ripeningActive = !isUnreadable(ripening) && ripening.state !== "Off";
+      const remainingValue = Number(remaining?.state);
+      return {
+        ...zone,
+        modeState,
+        options: modeState?.attributes?.options ?? [],
+        modeAvailable: !isUnreadable(modeState),
+        modeLabel: stateLabel(this._hass, modeState),
+        ripeningLabel: zone.ripening_status_entity ? stateLabel(this._hass, ripening) : null,
+        remainingLabel: ripeningActive && Number.isFinite(remainingValue) && remainingValue > 0
+          ? `${remainingValue}${remaining.attributes?.unit_of_measurement ?? ""}`
+          : null,
+      };
+    });
+    const controlRows = (controls) => controls
+      .filter(({ key }) => this._config[key])
+      .map((control) => ({
+        ...control,
+        entityId: this._config[control.key],
+        state: entityState(this._hass, this._config[control.key]),
+      }));
+    const lightingControls = controlRows(LIGHTING_CONTROLS);
+    const settingControls = controlRows(SETTING_CONTROLS);
+    const selfCheckStatus = entityState(this._hass, this._config.self_check_status_entity);
+    const selfCheckResult = entityState(this._hass, this._config.self_check_result_entity);
+    const selfCheckButton = entityState(this._hass, this._config.self_check_button_entity);
+    const selfCheckConfigured = Boolean(this._config.self_check_status_entity ||
+      this._config.self_check_result_entity || this._config.self_check_button_entity);
     const dialogId = `${this._config.kind}-${title.replaceAll(/\s+/g, "-")}-details`;
     const scene = refrigeratorScene(
       this._config.kind,
@@ -280,6 +360,28 @@ class HaDesignColdStorageCard extends HTMLElement {
                       </button>`).join("")}
                   </div>
                 </section>` : ""}
+              ${storageZones.length ? `
+                <section class="storage-section" aria-labelledby="storage-heading">
+                  <div class="section-heading">
+                    <div><span>STORAGE ZONES</span><h3 id="storage-heading">칸별 보관 모드</h3></div>
+                    <small>변경 전 확인</small>
+                  </div>
+                  <div class="storage-grid">
+                    ${storageZones.map((zone) => `
+                      <article class="storage-zone">
+                        <div class="storage-copy">
+                          <span>${escapeDeviceText(zone.name)}</span>
+                          <strong>${escapeDeviceText(zone.modeLabel)}</strong>
+                          ${zone.ripeningLabel ? `<small>숙성 · ${escapeDeviceText(zone.ripeningLabel)}${zone.remainingLabel ? ` · 남은 시간 ${escapeDeviceText(zone.remainingLabel)}` : ""}</small>` : ""}
+                        </div>
+                        <select data-action="storage-mode" data-entity="${escapeDeviceText(zone.mode_entity)}" data-zone="${escapeDeviceText(zone.name)}" data-current="${escapeDeviceText(zone.modeState?.state ?? "")}" aria-label="${escapeDeviceText(zone.name)} 보관 모드" ${zone.modeAvailable && zone.options.length ? "" : "disabled"}>
+                          ${zone.options.map((option) => `<option value="${escapeDeviceText(option)}" ${zone.modeState?.state === option ? "selected" : ""}>${escapeDeviceText(valueLabel(this._hass, zone.modeState, option))}</option>`).join("")}
+                        </select>
+                      </article>`).join("")}
+                  </div>
+                </section>` : ""}
+              ${lightingControls.length ? this._controlSection("lighting", "LIGHTING", "조명", lightingControls) : ""}
+              ${settingControls.length ? this._controlSection("settings", "SETTINGS", "편의 설정", settingControls) : ""}
               ${energyMetrics.length ? `
                 <section class="energy-section" aria-labelledby="energy-heading">
                   <div class="section-heading">
@@ -294,6 +396,17 @@ class HaDesignColdStorageCard extends HTMLElement {
                       </article>`).join("")}
                   </div>
                 </section>` : ""}
+              ${selfCheckConfigured ? `
+                <section class="self-check-section" aria-labelledby="self-check-heading">
+                  <div class="section-heading">
+                    <div><span>SELF CHECK</span><h3 id="self-check-heading">자가 점검</h3></div>
+                  </div>
+                  <div class="self-check-row">
+                    ${this._config.self_check_status_entity ? `<article><span>상태</span><strong>${escapeDeviceText(stateLabel(this._hass, selfCheckStatus))}</strong></article>` : ""}
+                    ${this._config.self_check_result_entity ? `<article><span>최근 결과</span><strong>${escapeDeviceText(stateLabel(this._hass, selfCheckResult))}</strong></article>` : ""}
+                    ${this._config.self_check_button_entity ? `<button class="action-button" type="button" data-action="self-check" ${selfCheckButton && selfCheckButton.state !== "unavailable" ? "" : "disabled"}>점검 시작</button>` : ""}
+                  </div>
+                </section>` : ""}
               <footer class="capabilities">
                 <span>${this._config.model_name ? `MODEL · ${escapeDeviceText(this._config.model_name)}` : "연결된 기능"}</span>
                 <strong>${[
@@ -302,7 +415,11 @@ class HaDesignColdStorageCard extends HTMLElement {
                   quickCool ? "급속냉각" : null,
                   quickFreeze ? "급속냉동" : null,
                   modeOptions.length ? "보관 모드" : null,
+                  storageZones.length ? "칸별 보관 모드" : null,
+                  lightingControls.length ? "조명" : null,
+                  settingControls.length ? "편의 설정" : null,
                   energyMetrics.length ? "에너지 사용량" : null,
+                  selfCheckConfigured ? "자가 점검" : null,
                 ].filter(Boolean).join(" · ")}</strong>
               </footer>
             </div>
@@ -313,11 +430,58 @@ class HaDesignColdStorageCard extends HTMLElement {
 
     patchCardDom(this.shadowRoot, html, this._replaceDom);
     this._replaceDom = false;
+    // patch는 option의 selected 속성만 바꾸므로, 사용자가 만진 select도 HA 상태로 되돌린다.
+    this.shadowRoot.querySelectorAll("select[data-current]").forEach((select) => {
+      if (select.value !== select.dataset.current) select.value = select.dataset.current;
+    });
     this._bindEvents();
     if (this._dialogOpen) {
       const dialog = this.shadowRoot.querySelector("dialog");
       if (dialog && !dialog.open) dialog.showModal();
     }
+  }
+
+  _controlSection(id, eyebrow, title, controls) {
+    return `
+      <section class="control-section" aria-labelledby="${id}-heading">
+        <div class="section-heading">
+          <div><span>${eyebrow}</span><h3 id="${id}-heading">${title}</h3></div>
+        </div>
+        <div class="control-list">
+          ${controls.map((control) => this._controlRow(control)).join("")}
+        </div>
+      </section>`;
+  }
+
+  _controlRow({ entityId, state, label, icon, optionSuffix = "" }) {
+    const domain = entityId.split(".")[0];
+    if (domain === "switch") {
+      const available = state && ["on", "off"].includes(state.state);
+      return `
+        <div class="control-row">
+          <span class="control-icon">${this._icon(icon)}</span>
+          <span class="control-copy"><strong>${escapeDeviceText(label)}</strong><small>${available ? (state.state === "on" ? "켜짐" : "꺼짐") : "상태 확인 중"}</small></span>
+          <button class="switch" type="button" role="switch" data-action="toggle-switch" data-entity="${escapeDeviceText(entityId)}" data-label="${escapeDeviceText(label)}" aria-checked="${state?.state === "on"}" aria-label="${escapeDeviceText(label)}" ${available ? "" : "disabled"}></button>
+        </div>`;
+    }
+    const options = state?.attributes?.options ?? [];
+    const available = !isUnreadable(state) && options.length > 0;
+    const optionLabel = (option) => valueLabel(this._hass, state, option, optionSuffix);
+    const current = available ? optionLabel(state.state) : "상태 확인 중";
+    const picker = options.length <= SEGMENT_OPTION_LIMIT
+      ? `<div class="option-segments" role="radiogroup" aria-label="${escapeDeviceText(label)}">
+          ${options.map((option) => `
+            <button type="button" role="radio" data-action="select-option" data-entity="${escapeDeviceText(entityId)}" data-value="${escapeDeviceText(option)}" data-label="${escapeDeviceText(label)}" aria-checked="${state?.state === option}" ${available ? "" : "disabled"}>${escapeDeviceText(optionLabel(option))}</button>`).join("")}
+        </div>`
+      : `<select data-action="select-option" data-entity="${escapeDeviceText(entityId)}" data-label="${escapeDeviceText(label)}" data-current="${escapeDeviceText(state?.state ?? "")}" aria-label="${escapeDeviceText(label)}" ${available ? "" : "disabled"}>
+          ${options.map((option) => `<option value="${escapeDeviceText(option)}" ${state?.state === option ? "selected" : ""}>${escapeDeviceText(optionLabel(option))}</option>`).join("")}
+        </select>`;
+    return `
+      <div class="control-row select-row">
+        <span class="control-icon">${this._icon(icon)}</span>
+        <span class="control-copy"><strong>${escapeDeviceText(label)}</strong><small>${escapeDeviceText(current)}</small></span>
+        ${picker}
+      </div>`;
   }
 
   _listen(element, key, type, listener) {
@@ -386,6 +550,49 @@ class HaDesignColdStorageCard extends HTMLElement {
         this._announce(`목표 온도 ${value}도 변경을 요청했어요`);
       });
     });
+    this.shadowRoot.querySelectorAll('[data-action="toggle-switch"]').forEach((button) => {
+      this._listen(button, "toggle-switch", "click", () => {
+        const entityId = button.dataset.entity;
+        const state = entityState(this._hass, entityId);
+        if (!state || !["on", "off"].includes(state.state)) return;
+        this._hass.callService("switch", state.state === "on" ? "turn_off" : "turn_on", {
+          entity_id: entityId,
+        });
+        this._announce(`${button.dataset.label} 변경을 요청했어요`);
+      });
+    });
+    this.shadowRoot.querySelectorAll('button[data-action="select-option"]').forEach((button) => {
+      this._listen(button, "select-option", "click", () => {
+        this._selectOption(button.dataset.entity, button.dataset.value, button.dataset.label);
+      });
+    });
+    this.shadowRoot.querySelectorAll('select[data-action="select-option"]').forEach((select) => {
+      this._listen(select, "select-option", "change", () => {
+        this._selectOption(select.dataset.entity, select.value, select.dataset.label);
+        select.value = select.dataset.current;
+      });
+    });
+    this.shadowRoot.querySelectorAll('select[data-action="storage-mode"]').forEach((select) => {
+      this._listen(select, "storage-mode", "change", () => {
+        const entityId = select.dataset.entity;
+        const option = select.value;
+        select.value = select.dataset.current;
+        const state = entityState(this._hass, entityId);
+        if (isUnreadable(state) || option === state.state) return;
+        const label = valueLabel(this._hass, state, option);
+        if (!window.confirm(`${select.dataset.zone} 보관 모드를 '${label}'(으)로 바꿀까요? 보관 중인 식품의 온도가 달라질 수 있어요.`)) return;
+        this._hass.callService("select", "select_option", { entity_id: entityId, option });
+        this._announce(`${select.dataset.zone} ${label} 모드를 요청했어요`);
+      });
+    });
+    this._listen(this.shadowRoot.querySelector('[data-action="self-check"]'), "self-check", "click", () => {
+      const entityId = this._config.self_check_button_entity;
+      const state = entityState(this._hass, entityId);
+      if (!state || state.state === "unavailable") return;
+      if (!window.confirm("자가 점검을 시작할까요? 점검 결과는 잠시 뒤에 표시돼요.")) return;
+      this._hass.callService("button", "press", { entity_id: entityId });
+      this._announce("자가 점검 시작을 요청했어요");
+    });
     this.shadowRoot.querySelectorAll('[data-action="mode"]').forEach((button) => {
       this._listen(button, `mode-${button.dataset.value}`, "click", () => {
         const mode = entityState(this._hass, this._config.mode_entity);
@@ -397,6 +604,13 @@ class HaDesignColdStorageCard extends HTMLElement {
         this._announce(`${button.dataset.value} 모드를 요청했어요`);
       });
     });
+  }
+
+  _selectOption(entityId, option, label) {
+    const state = entityState(this._hass, entityId);
+    if (isUnreadable(state) || option === state.state) return;
+    this._hass.callService("select", "select_option", { entity_id: entityId, option });
+    this._announce(`${label} 변경을 요청했어요`);
   }
 
   _openDialog() {
@@ -414,10 +628,17 @@ class HaDesignColdStorageCard extends HTMLElement {
   }
 
   _icon(name) {
-    if (name === "snow") {
-      return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11M8.5 4.5 12 7l3.5-2.5M8.5 19.5 12 17l3.5 2.5"/></svg>';
-    }
-    return "";
+    const paths = {
+      snow: "M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11M8.5 4.5 12 7l3.5-2.5M8.5 19.5 12 17l3.5 2.5",
+      light: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3Z",
+      moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z",
+      sound: "M4 10v4h4l5 4V6L8 10H4ZM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12",
+      bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0",
+      leaf: "M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7",
+    };
+    return paths[name]
+      ? `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`
+      : "";
   }
 
   _styles() {
@@ -565,6 +786,29 @@ class HaDesignColdStorageCard extends HTMLElement {
       .segments { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 4px; padding: 4px; border-radius: 13px; background: var(--surface-pressed); }
       .segments button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 14px; font-weight: 650; }
       .segments button[aria-selected="true"] { background: white; color: #7254A3; box-shadow: 0 3px 10px rgba(26,26,24,.08); }
+      .storage-section, .control-section, .self-check-section { margin-top: 16px; }
+      .storage-grid, .control-list { display: grid; gap: 8px; }
+      .storage-zone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(128px, 44%); gap: 10px; align-items: center; padding: 12px; border-radius: 16px; background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+      .storage-copy span, .storage-copy strong, .storage-copy small { display: block; }
+      .storage-copy span { color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+      .storage-copy strong { margin-top: 4px; font-size: 15px; line-height: 1.3; }
+      .storage-copy small { margin-top: 3px; color: var(--text-tertiary); font-size: 11px; line-height: 1.4; }
+      select { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--surface-card); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 650; box-shadow: inset 0 0 0 1px var(--border-subtle); cursor: pointer; }
+      select:disabled { cursor: not-allowed; opacity: .5; }
+      select:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent-cold) 54%, white); outline-offset: 2px; }
+      .control-list .control-row { min-height: 64px; padding-block: 10px; }
+      .select-row { grid-template-columns: 36px minmax(0, 1fr) minmax(0, auto); }
+      .select-row select { width: auto; max-width: 180px; }
+      .option-segments { display: flex; gap: 4px; padding: 4px; border-radius: 13px; background: var(--surface-pressed); }
+      .option-segments button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 13px; font-weight: 650; white-space: nowrap; }
+      .option-segments button[aria-checked="true"] { background: white; color: var(--accent-cold-deep); box-shadow: 0 3px 10px rgba(26,26,24,.08); }
+      .option-segments button:disabled, .switch:disabled { cursor: not-allowed; opacity: .45; }
+      .self-check-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; align-items: stretch; }
+      .self-check-row article { display: grid; gap: 6px; padding: 12px; border-radius: 16px; background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--border-subtle); text-align: center; }
+      .self-check-row span { color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+      .self-check-row strong { font-size: 14px; }
+      .action-button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--accent-cold-tint); color: var(--accent-cold-deep); cursor: pointer; font-size: 14px; font-weight: 700; }
+      .action-button:disabled { cursor: not-allowed; opacity: .45; }
       .energy-grid { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
       .energy-grid article { display: grid; gap: 8px; min-height: 72px; align-content: center; text-align: center; }
       .energy-grid strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
@@ -583,6 +827,10 @@ class HaDesignColdStorageCard extends HTMLElement {
         .detail-copy p { font-size: 12px; }
         .detail-body { padding-right: 16px; padding-left: 16px; }
         .zone-grid, .target-grid, .quick-actions { grid-template-columns: 1fr; }
+        .storage-zone { grid-template-columns: 1fr; }
+        .select-row { grid-template-columns: 36px minmax(0, 1fr); }
+        .select-row > .option-segments, .select-row > select { grid-column: 1 / -1; max-width: none; width: 100%; }
+        .option-segments button { flex: 1 1 0; }
         .energy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (prefers-reduced-motion: reduce) {

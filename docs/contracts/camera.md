@@ -15,14 +15,15 @@
 7. `DESIGN.md`는 제품/UX 제약, `PROJECT-STATUS.md`는 과거 실서버 증거다. 상태 문서의 관측값은 새 배포의 대체 증거가 아니다.
 8. `ha-design-camera-download.js`는 다운로드 범위·드래그·시간대 변환·서명 링크를, `ha-design-camera-download.template.js`는 편집 dialog를, `ha-design-camera-trim-preview.js`는 확대 시간축·일별 segment cache·독립 HLS 미리보기·선택 구간 재생 수명주기를 소유한다.
 
-필수 config는 `camera_entity`, `privacy_entity`, `recording_entity`다. PTZ entity와 `stream_name`, `frigate_client_id`, `frigate_camera_name`은 선택이다. `event_entities`는 Tapo 감지 `binary_sensor` ID 배열이며 선택 사항이다. 새 config, 날짜 경계 변경, history 종료, dialog close와 disconnect는 관련 비동기 조회·재생을 무효화한다. 일반적인 새 `hass` 상태는 clock과 화면을 갱신하되 같은 날짜의 현재 재생을 보존한다. 카드는 Sections에 `columns: 12`, `min_columns: 4`, `max_columns: 12`를 제공하고 배포 YAML의 각 카드는 `columns: 12`, `rows: auto`를 명시한다.
+필수 config는 `camera_entity`, `recording_entity`다. `privacy_entity`, PTZ entity와 `stream_name`, `frigate_client_id`, `frigate_camera_name`은 선택이다. `privacy_entity`가 없으면 `촬영 일시 중지` 행을 그리지 않는다. `event_entities`는 Tapo 감지 `binary_sensor` ID 배열이며 선택 사항이다. live HA에서 `unavailable`인 entity는 설정에 넣지 않는다(정상적인 `unknown`은 유지). 새 config, 날짜 경계 변경, history 종료, dialog close와 disconnect는 관련 비동기 조회·재생을 무효화한다. 일반적인 새 `hass` 상태는 clock과 화면을 갱신하되 같은 날짜의 현재 재생을 보존한다. 카드는 Sections에 `columns: 12`, `min_columns: 4`, `max_columns: 12`를 제공하고 배포 YAML의 각 카드는 `columns: 12`, `rows: auto`를 명시한다.
 
 ## C225/C120 설정
 
 | 구분 | C225 거실 카메라 | C120 아기 카메라 |
 |---|---|---|
 | 카메라/stream | `camera.main_camera`; camera attribute의 이름을 기본 WebRTC stream으로 사용 | `camera.c120`; HA 이름과 go2rtc 이름이 달라 반드시 `stream_name: c120_1` |
-| 공통 | privacy, Frigate 연속 녹화, Tapo 감지 이력 | 같은 기능을 제공 |
+| 공통 | Frigate 연속 녹화, 실시간·과거 영상 | 같은 기능을 제공 |
+| privacy·Tapo 감지 | `switch.geosil_geosilkamera_privacy`, 움직임 감지 이력 | 2026-12-17 Tapo 통합의 privacy·감지 entity가 모두 `unavailable`이라 연결하지 않음(촬영 일시 중지 행과 감지 소스 없음) |
 | C225 전용 | 수동 PTZ, 이동 각도 | 고정형이므로 PTZ와 빈 제어 영역 모두 렌더하지 않음 |
 | 영상 | live WebRTC와 과거 VOD | stream override가 적용된 live WebRTC와 과거 VOD |
 
@@ -60,7 +61,7 @@ switch의 권위는 Frigate와 HA가 같은 MQTT broker로 동기화한 recordin
 
 C225의 감지 select 9개와 C120의 8개를 `normal`로 활성화했다. 자동 경보·자동 추적·프라이버시·전원은 변경하지 않는다. 아기 카메라 재연결 때 감지를 끄던 `automation.ha_design_c120_detection_shutdown`과 해당 설정을 삭제했다.
 
-감도 설정을 지원한다고 해당 이벤트가 HA로 전달되는 것은 아니다. 운영 카드에는 실제 연결한 Tapo 감지 센서만 등록한다. 기본 소스는 움직임·사람이며, 추가 종류도 HA에 실제 센서가 생성되어 이력이 수집될 때 `event_entities`로 연결할 수 있다. 현재 Tapo 연동의 아기 울음 이벤트 전달은 지원되지 않는다. `Noise`는 카메라 자체 울음 감지가 아닌 FFmpeg 음량 분석이므로 소스에 포함하지 않는다.
+감도 설정을 지원한다고 해당 이벤트가 HA로 전달되는 것은 아니다. 운영 카드에는 실제 연결한 Tapo 감지 센서만 등록한다. 기본 소스는 움직임·사람이지만 2026-12-17 현재 `unavailable`인 C225 사람 감지와 C120 감지 두 개는 빼고 C225 움직임만 연결한다. 추가 종류도 HA에 실제 센서가 생성되어 이력이 수집될 때 `event_entities`로 연결할 수 있다. 현재 Tapo 연동의 아기 울음 이벤트 전달은 지원되지 않는다. `Noise`는 카메라 자체 울음 감지가 아닌 FFmpeg 음량 분석이므로 소스에 포함하지 않는다.
 
 Tapo ONVIF webhook에는 카메라가 접근할 수 있는 HA 내부 URL이 필요하다. Docker bridge IP가 자동 선택되면 카메라가 콜백을 전달할 수 없으므로, NAS의 LAN 주소와 HA 공개 포트를 `internal_url`로 명시한다. 감도 제어 성공만으로 이벤트 연결 성공을 판단하지 않으며 실제 webhook 수신과 센서 전환을 확인한다. HA의 별도 FFmpeg `Noise` 분석은 사용하지 않는다.
 
@@ -184,7 +185,7 @@ node tools/camera-history-browser-test.mjs
 
 자동 fixture는 실서버를 대신하지 않는다. 실제 QA는 resource authority에 등록된 module을 사용하고 dashboard 설정과 기기 상태를 기록한 뒤 원복한다.
 
-1. Desktop에서 C225/C120 compact와 detail을 열어 entity, C120 `c120_1`, privacy on/off, WebRTC video+audio/native controls, 녹화 정책 문구를 확인한다. 두 카메라 모두 Tapo 감지·자동 추적 제어가 없어야 하고 C120에는 PTZ도 없어야 한다.
+1. Desktop에서 C225/C120 compact와 detail을 열어 entity, C120 `c120_1`, C225 privacy on/off와 C120 privacy 행 없음, WebRTC video+audio/native controls, 녹화 정책 문구를 확인한다. 두 카메라 모두 Tapo 감지·자동 추적 제어가 없어야 하고 C120에는 PTZ도 없어야 한다.
 2. C225는 canonical 각도와 네 방향을 확인한다. PTZ를 움직였다면 반대 방향으로 원위치하고 invalid angle에서 `—°`/disabled 증감을 확인한다.
 3. 실제 7일 summary/segment, 한 recorded 시각, 한 gap, 현재 이후, query failure/unknown을 확인한다. 절대 시각, 1시간 VOD 범위, media offset, native controls seek가 같은 지점을 가리켜야 한다.
 4. 393px 안팎 mobile과 desktop에서 7일 selector, 감지 종류 필터, mobile/desktop tick, event-coverage separation, dialog/document overflow, Korean 줄바꿈, focus/Escape/scroll 복원을 확인한다.

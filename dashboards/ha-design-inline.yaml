@@ -10,6 +10,8 @@
 # - dashboards/ha-design-washer-resource.yaml
 # - dashboards/ha-design-camera-resource.yaml
 # - dashboards/ha-design-air-purifier-resource.yaml
+# - dashboards/ha-design-temp-humidity-resource.yaml
+# - dashboards/ha-design-tv-resource.yaml
 views:
   - title: 거실
     path: living-room
@@ -67,6 +69,15 @@ views:
             eyebrow: CUCKOO · AIR PURIFIER
             model_name: AC-23AH10FNW
 
+          - type: custom:ha-design-tv-card
+            grid_options:
+              columns: 6
+              rows: auto
+            entity: media_player.geosil_tv_kq75qd70afxkr
+            title: 거실 TV
+            eyebrow: SAMSUNG · QLED TV
+            model_name: KQ75QD70AFXKR
+
           - type: custom:ha-design-camera-card
             grid_options:
               columns: 12
@@ -80,7 +91,6 @@ views:
             recording_entity: switch.main_camera_recordings
             event_entities:
               - binary_sensor.geosil_geosilkamera_kamera1_cell_motion_detection
-              - binary_sensor.geosil_geosilkamera_kamera1_person_detection
             movement_angle_entity: number.geosil_geosilkamera_movement_angle
             move_up_entity: button.geosil_geosilkamera_move_up
             move_down_entity: button.geosil_geosilkamera_move_down
@@ -174,11 +184,7 @@ views:
             frigate_client_id: frigate
             frigate_camera_name: c120
             stream_name: c120_1
-            privacy_entity: switch.agikamera_privacy
             recording_entity: switch.c120_recordings
-            event_entities:
-              - binary_sensor.agi_agikamera_cell_motion_detection
-              - binary_sensor.agi_agikamera_person_detection
 
           - type: custom:ha-design-temp-humidity-card
             grid_options:
@@ -221,6 +227,20 @@ views:
             energy_entity: sensor.jubang_naengjanggo_energy
             power_energy_entity: sensor.jubang_naengjanggo_power_energy_total
             energy_saved_entity: sensor.jubang_naengjanggo_energy_saved_total
+            storage_zones:
+              - name: 맞춤 보관실
+                mode_entity: select.jubang_naengjanggo_flex_zone_mode
+            cabinet_light_entity: switch.jubang_naengjanggo_cabinet_light
+            cabinet_brightness_entity: select.jubang_naengjanggo_cabinet_brightness
+            brighten_gradually_entity: switch.jubang_naengjanggo_brighten_gradually
+            night_light_entity: switch.jubang_naengjanggo_night_lighting_schedule
+            night_brightness_entity: select.jubang_naengjanggo_night_brightness
+            sound_entity: switch.jubang_naengjanggo_sound
+            door_alarm_entity: select.jubang_naengjanggo_door_alarm
+            ai_energy_entity: select.jubang_naengjanggo_ai_energy_mode_level
+            self_check_status_entity: sensor.jubang_naengjanggo_self_check_status
+            self_check_result_entity: sensor.jubang_naengjanggo_self_check_result
+            self_check_button_entity: button.jubang_naengjanggo_start_self_check
             zones:
               - name: 냉장실
                 entity: sensor.jubang_naengjanggo_fridge_temperature
@@ -241,7 +261,9 @@ views:
             model_name: RQ33DB74D2AP
             hero_variant: studio
             hero_product_image: "https://images.samsung.com/kdp/goods/2024/09/26/b6b97f03-4ec1-4d52-bca6-2c6fe779a34f.png"
-            door_entity: binary_sensor.jubang_gimcinaengjanggo_door
+            door_entities:
+              - binary_sensor.jubang_gimcinaengjanggo_door
+              - binary_sensor.jubang_gimcinaengjanggo_sangkan_open
             section_eyebrow: ENERGY STATUS
             section_title: 사용 상태
             summary_label: 전력 · 에너지
@@ -250,6 +272,23 @@ views:
             energy_entity: sensor.jubang_gimcinaengjanggo_energy
             power_energy_entity: sensor.jubang_gimcinaengjanggo_power_energy_total
             energy_saved_entity: sensor.jubang_gimcinaengjanggo_energy_saved_total
+            storage_zones:
+              - name: 상칸
+                mode_entity: select.jubang_gimcinaengjanggo_sangkan_storage_mode
+                ripening_status_entity: sensor.jubang_gimcinaengjanggo_sangkan_ripening_status
+                ripening_remaining_entity: sensor.jubang_gimcinaengjanggo_sangkan_ripening_time_remaining
+              - name: 중칸
+                mode_entity: select.jubang_gimcinaengjanggo_jungkan_storage_mode
+                ripening_status_entity: sensor.jubang_gimcinaengjanggo_jungkan_ripening_status
+                ripening_remaining_entity: sensor.jubang_gimcinaengjanggo_jungkan_ripening_time_remaining
+              - name: 하칸
+                mode_entity: select.jubang_gimcinaengjanggo_hakan_storage_mode
+                ripening_status_entity: sensor.jubang_gimcinaengjanggo_hakan_ripening_status
+                ripening_remaining_entity: sensor.jubang_gimcinaengjanggo_hakan_ripening_time_remaining
+            sound_entity: switch.jubang_gimcinaengjanggo_sound
+            self_check_status_entity: sensor.jubang_gimcinaengjanggo_self_check_status
+            self_check_result_entity: sensor.jubang_gimcinaengjanggo_self_check_result
+            self_check_button_entity: button.jubang_gimcinaengjanggo_start_self_check
 
   - title: 다용도실
     path: utility-room

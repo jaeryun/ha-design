@@ -21,9 +21,10 @@ const viewMappings = [
   ["camera", "dashboards/ha-design-camera.yaml"],
   ["air-purifier", "dashboards/ha-design-air-purifier.yaml"],
   ["temp-humidity", "dashboards/ha-design-temp-humidity.yaml"],
+  ["tv", "dashboards/ha-design-tv.yaml"],
 ];
 const sharedDashboardPaths = ["dashboards/ha-design.yaml", "dashboards/ha-design-inline.yaml"];
-const entityPattern = /\b(?:binary_sensor|button|camera|climate|cover|event|number|select|sensor|switch)\.[A-Za-z0-9_]+\b/g;
+const entityPattern = /\b(?:binary_sensor|button|camera|climate|cover|event|media_player|number|remote|select|sensor|switch|time)\.[A-Za-z0-9_]+\b/g;
 const entitiesIn = (source) => new Set(source.match(entityPattern) ?? []);
 const meaningful = (card) => card.entities
   .filter(({ disabled_by, classification }) => !disabled_by && !classification)
@@ -58,4 +59,22 @@ assert.deepEqual(
   new Set(["switch.geosil_eeokeon_power", "switch.anbang_eeokeon_power"]),
 );
 assert.ok(classifications.every(({ disabled_by, classification }) => classification !== "integration-disabled-curtain-link-quality" || disabled_by === "integration"));
+// live HA에서 unavailable인 카메라 엔티티는 카드에서 참조하지 않는다.
+assert.deepEqual(
+  new Set(classifications.filter(({ classification }) => classification === "unavailable-in-live-ha").map(({ entity_id }) => entity_id)),
+  new Set([
+    "binary_sensor.geosil_geosilkamera_kamera1_person_detection",
+    "switch.agikamera_privacy",
+    "binary_sensor.agi_agikamera_cell_motion_detection",
+    "binary_sensor.agi_agikamera_person_detection",
+  ]),
+);
+// TV는 켜기(WOL)를 지원하지 않는다. media_player가 끄기·볼륨·음소거·입력을 모두 제공하므로 remote는 쓰지 않는다.
+assert.deepEqual(
+  snapshot.find(({ view }) => view === "tv").entities.map(({ entity_id, classification }) => [entity_id, classification]),
+  [
+    ["media_player.geosil_tv_kq75qd70afxkr", null],
+    ["remote.geosil_tv_kq75qd70afxkr", "tv-remote-covered-by-media-player"],
+  ],
+);
 console.log("PASS exhaustive non-light feature coverage contract");

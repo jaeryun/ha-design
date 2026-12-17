@@ -1,0 +1,16 @@
+# ha-design TV 카드 선언 (실제 엔티티 매핑 정본)
+#
+# Lovelace resource: dashboards/ha-design-tv-resource.yaml
+#
+# 배치: 거실 view
+# 연결: HA samsungtv media_player. 켜기(WOL)는 미지원이라 카드가 제공하지 않는다.
+
+# 거실 view
+- type: custom:ha-design-tv-card
+  grid_options:
+    columns: 6
+    rows: auto
+  entity: media_player.geosil_tv_kq75qd70afxkr
+  title: 거실 TV
+  eyebrow: SAMSUNG · QLED TV
+  model_name: KQ75QD70AFXKR

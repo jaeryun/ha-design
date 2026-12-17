@@ -15,9 +15,9 @@ const LABELS = {
   event_entities: "감지 이벤트 센서",
 };
 
+// privacy는 카메라 통합이 실제로 제공할 때만 연결한다. 없으면 촬영 일시 중지 행을 숨긴다.
 const REQUIRED = new Set([
   "camera_entity",
-  "privacy_entity",
   "recording_entity",
 ]);
 

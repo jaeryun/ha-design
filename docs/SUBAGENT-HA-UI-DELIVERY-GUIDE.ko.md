@@ -26,11 +26,11 @@
 | 현재 dashboard entity mapping | `dashboards/ha-design.yaml`, `dashboards/ha-design-inline.yaml` |
 | 회귀 규칙 | `tools/*test.mjs`, 관련 browser contract |
 
-현재 native dashboard는 장소 다섯 Sections view와 여덟 Lovelace module resource를 사용한다. 홈 메뉴 순서는 `거실` → `안방` → `아기방` → `주방` → `다용도실`이고 `전체` 요약 view는 없다.
+현재 native dashboard는 장소 다섯 Sections view와 아홉 Lovelace module resource를 사용한다. 홈 메뉴 순서는 `거실` → `안방` → `아기방` → `주방` → `다용도실`이고 `전체` 요약 view는 없다.
 
 | 장소 view | 배치 카드 | Resource 파일 |
 |---|---|---|
-| `living-room` (거실) | `ha-design-climate-card`, `ha-design-curtain-card`, `ha-design-air-purifier-card`, `ha-design-camera-card` | `ha-design-resource.yaml`, `ha-design-curtain-resource.yaml`, `ha-design-air-purifier-resource.yaml`, `ha-design-camera-resource.yaml` |
+| `living-room` (거실) | `ha-design-climate-card`, `ha-design-curtain-card`, `ha-design-air-purifier-card`, `ha-design-tv-card`, `ha-design-camera-card` | `ha-design-resource.yaml`, `ha-design-curtain-resource.yaml`, `ha-design-air-purifier-resource.yaml`, `ha-design-tv-resource.yaml`, `ha-design-camera-resource.yaml` |
 | `bedroom` (안방) | `ha-design-light-card`, `ha-design-climate-card`, `ha-design-curtain-card`, `ha-design-temp-humidity-card` | `ha-design-light-resource.yaml`, `ha-design-resource.yaml`, `ha-design-curtain-resource.yaml`, `ha-design-temp-humidity-resource.yaml` |
 | `baby-room` (아기방) | `ha-design-camera-card`, `ha-design-temp-humidity-card` | `ha-design-camera-resource.yaml`, `ha-design-temp-humidity-resource.yaml` |
 | `kitchen` (주방) | `ha-design-cold-storage-card` | `ha-design-cold-storage-resource.yaml` |

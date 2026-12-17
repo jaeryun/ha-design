@@ -20,7 +20,7 @@
 ## 시작하기
 
 현재 dashboard는 장소 기준 `거실`, `안방`, `아기방`, `주방`, `다용도실`
-다섯 Sections view와 여덟 native module resource를 사용한다. 기기 종류별 view와 `전체` 요약 view는 두지 않는다.
+다섯 Sections view와 아홉 native module resource를 사용한다. 기기 종류별 view와 `전체` 요약 view는 두지 않는다.
 
 - 실제 설치·resource 등록·dashboard 저장·업데이트·롤백 명령은
   [DEPLOYMENT.md](DEPLOYMENT.md) 한 곳에서만 관리한다.
@@ -28,7 +28,7 @@
 - 새 UI를 만드는 작업자는
   [서브에이전트 UI 제작·배포 가이드](docs/SUBAGENT-HA-UI-DELIVERY-GUIDE.ko.md)를 먼저 따른다.
 
-현재 native 카드는 `button-card`에 의존하지 않는다. 여덟 native custom-card 유형은 HA custom card API의 config form, stub config, picker metadata, grid sizing 계약을 사용한다. 카메라는 Tapo 실시간 영상, Frigate 녹화, 최근 7일 시간 히스토리를 같은 `ha-design-camera-card`에서 제공하고, 방 온습도 카드는 사진 없이 안방·아기방의 현재 온습도와 기간별 기록 차트를 제공한다. 공통 compact/modal 계약, 카드별 UI 계약, 표준 준수 범위는 [docs/README.md](docs/README.md)와 [HA-STANDARD.md](HA-STANDARD.md)를 참고한다.
+현재 native 카드는 `button-card`에 의존하지 않는다. 아홉 native custom-card 유형은 HA custom card API의 config form, stub config, picker metadata, grid sizing 계약을 사용한다. 카메라는 Tapo 실시간 영상, Frigate 녹화, 최근 7일 시간 히스토리를 같은 `ha-design-camera-card`에서 제공하고, 방 온습도 카드는 사진 없이 안방·아기방의 현재 온습도와 기간별 기록 차트를 제공한다. 공통 compact/modal 계약, 카드별 UI 계약, 표준 준수 범위는 [docs/README.md](docs/README.md)와 [HA-STANDARD.md](HA-STANDARD.md)를 참고한다.
 
 설치, 업데이트, 전체 검증 절차는 [DEPLOYMENT.md](DEPLOYMENT.md)를 따른다. Phase 1 button-card 자료는 실행용 문서가 아닌 [보관 기록](docs/archive/phase-1-button-card.md)이다.
 
@@ -50,11 +50,12 @@
 │   ├── ha-design-camera-card*.js     # native C225·C120 카메라 카드
 │   ├── ha-design-temp-humidity-card*.js    # native 안방·아기방 온습도 카드
 │   ├── ha-design-temp-humidity-history.js  # 기록 통계 조회·표본·요약 계산
+│   ├── ha-design-tv-card*.js         # native 거실 TV 카드
 │   ├── templates.yaml                # 보관된 Phase 1 button-card 호환 자료
 │   └── images/
 ├── dashboards/ha-design-inline.yaml  # Raw 구성 편집기용
 ├── dashboards/ha-design.yaml         # 전체 대시보드 예시
-├── dashboards/*-resource.yaml        # 여덟 live Lovelace module resource의 정본
+├── dashboards/*-resource.yaml        # 아홉 live Lovelace module resource의 정본
 ├── tools/*test.mjs                    # Node 계약과 카메라 browser runner
 ├── tools/device-compact-*             # 공통 높이·DOM·모바일 회귀 계약
 ├── tools/temp-humidity-card-variants.html # 승인된 A안 시안 (사진 없는 톤 패널)

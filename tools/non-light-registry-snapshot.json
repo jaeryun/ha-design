@@ -248,37 +248,17 @@
     "title": "냉장고",
     "entities": [
       {
-        "entity_id": "binary_sensor.jubang_naengjanggo_coolselect_door",
+        "entity_id": "sensor.jubang_naengjanggo_alarm_code",
         "disabled_by": null,
-        "classification": null
+        "classification": "localthings-diagnostic-not-exposed"
       },
       {
-        "entity_id": "binary_sensor.jubang_naengjanggo_fridge_door",
-        "disabled_by": null,
-        "classification": null
-      },
-      {
-        "entity_id": "binary_sensor.jubang_naengjanggo_freezer_door",
-        "disabled_by": null,
-        "classification": null
-      },
-      {
-        "entity_id": "number.jubang_naengjanggo_fridge_temperature",
-        "disabled_by": null,
-        "classification": null
-      },
-      {
-        "entity_id": "number.jubang_naengjanggo_freezer_temperature",
+        "entity_id": "sensor.jubang_naengjanggo_power",
         "disabled_by": null,
         "classification": null
       },
       {
         "entity_id": "sensor.jubang_naengjanggo_energy",
-        "disabled_by": null,
-        "classification": null
-      },
-      {
-        "entity_id": "sensor.jubang_naengjanggo_power",
         "disabled_by": null,
         "classification": null
       },
@@ -293,12 +273,72 @@
         "classification": null
       },
       {
+        "entity_id": "sensor.jubang_naengjanggo_self_check_status",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_naengjanggo_self_check_result",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_naengjanggo_self_check_error",
+        "disabled_by": null,
+        "classification": "localthings-diagnostic-not-exposed"
+      },
+      {
+        "entity_id": "sensor.jubang_naengjanggo_freezer_temperature",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
         "entity_id": "sensor.jubang_naengjanggo_fridge_temperature",
         "disabled_by": null,
         "classification": null
       },
       {
-        "entity_id": "sensor.jubang_naengjanggo_freezer_temperature",
+        "entity_id": "sensor.jubang_naengjanggo_connection_mode",
+        "disabled_by": "integration",
+        "classification": "localthings-integration-disabled-diagnostic"
+      },
+      {
+        "entity_id": "sensor.jubang_naengjanggo_last_response",
+        "disabled_by": "integration",
+        "classification": "localthings-integration-disabled-diagnostic"
+      },
+      {
+        "entity_id": "binary_sensor.jubang_naengjanggo_freezer_door",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "binary_sensor.jubang_naengjanggo_fridge_door",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "binary_sensor.jubang_naengjanggo_coolselect_door",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "binary_sensor.jubang_naengjanggo_firmware_update_available",
+        "disabled_by": null,
+        "classification": "localthings-diagnostic-not-exposed"
+      },
+      {
+        "entity_id": "switch.jubang_naengjanggo_cabinet_light",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "switch.jubang_naengjanggo_brighten_gradually",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "switch.jubang_naengjanggo_night_lighting_schedule",
         "disabled_by": null,
         "classification": null
       },
@@ -311,6 +351,61 @@
         "entity_id": "switch.jubang_naengjanggo_power_freeze",
         "disabled_by": null,
         "classification": null
+      },
+      {
+        "entity_id": "switch.jubang_naengjanggo_sound",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "number.jubang_naengjanggo_freezer_temperature",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "number.jubang_naengjanggo_fridge_temperature",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "select.jubang_naengjanggo_door_alarm",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "select.jubang_naengjanggo_cabinet_brightness",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "select.jubang_naengjanggo_night_brightness",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "select.jubang_naengjanggo_ai_energy_mode_level",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "select.jubang_naengjanggo_flex_zone_mode",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "button.jubang_naengjanggo_start_self_check",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "time.jubang_naengjanggo_night_light_start",
+        "disabled_by": null,
+        "classification": "localthings-unknown-night-light-time"
+      },
+      {
+        "entity_id": "time.jubang_naengjanggo_night_light_end",
+        "disabled_by": null,
+        "classification": "localthings-unknown-night-light-time"
       }
     ]
   },
@@ -319,17 +414,17 @@
     "title": "김치냉장고",
     "entities": [
       {
-        "entity_id": "binary_sensor.jubang_gimcinaengjanggo_door",
+        "entity_id": "sensor.jubang_gimcinaengjanggo_alarm_code",
+        "disabled_by": null,
+        "classification": "localthings-diagnostic-not-exposed"
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_power",
         "disabled_by": null,
         "classification": null
       },
       {
         "entity_id": "sensor.jubang_gimcinaengjanggo_energy",
-        "disabled_by": null,
-        "classification": null
-      },
-      {
-        "entity_id": "sensor.jubang_gimcinaengjanggo_power",
         "disabled_by": null,
         "classification": null
       },
@@ -340,6 +435,116 @@
       },
       {
         "entity_id": "sensor.jubang_gimcinaengjanggo_energy_saved_total",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_sangkan_ripening_status",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_sangkan_ripening_time_remaining",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_sangkan_rack_count",
+        "disabled_by": "integration",
+        "classification": "localthings-integration-disabled-diagnostic"
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_hakan_ripening_status",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_hakan_ripening_time_remaining",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_hakan_rack_count",
+        "disabled_by": "integration",
+        "classification": "localthings-integration-disabled-diagnostic"
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_jungkan_ripening_status",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_jungkan_ripening_time_remaining",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_jungkan_rack_count",
+        "disabled_by": "integration",
+        "classification": "localthings-integration-disabled-diagnostic"
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_self_check_status",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_self_check_result",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_self_check_error",
+        "disabled_by": null,
+        "classification": "localthings-diagnostic-not-exposed"
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_connection_mode",
+        "disabled_by": "integration",
+        "classification": "localthings-integration-disabled-diagnostic"
+      },
+      {
+        "entity_id": "sensor.jubang_gimcinaengjanggo_last_response",
+        "disabled_by": "integration",
+        "classification": "localthings-integration-disabled-diagnostic"
+      },
+      {
+        "entity_id": "binary_sensor.jubang_gimcinaengjanggo_sangkan_open",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "binary_sensor.jubang_gimcinaengjanggo_door",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "binary_sensor.jubang_gimcinaengjanggo_firmware_update_available",
+        "disabled_by": null,
+        "classification": "localthings-diagnostic-not-exposed"
+      },
+      {
+        "entity_id": "switch.jubang_gimcinaengjanggo_sound",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "select.jubang_gimcinaengjanggo_sangkan_storage_mode",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "select.jubang_gimcinaengjanggo_hakan_storage_mode",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "select.jubang_gimcinaengjanggo_jungkan_storage_mode",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "button.jubang_gimcinaengjanggo_start_self_check",
         "disabled_by": null,
         "classification": null
       }
@@ -558,7 +763,7 @@
       {
         "entity_id": "binary_sensor.geosil_geosilkamera_kamera1_person_detection",
         "disabled_by": null,
-        "classification": null
+        "classification": "unavailable-in-live-ha"
       },
       {
         "entity_id": "binary_sensor.geosil_geosilkamera_noise",
@@ -579,7 +784,7 @@
       {
         "entity_id": "switch.agikamera_privacy",
         "disabled_by": null,
-        "classification": null
+        "classification": "unavailable-in-live-ha"
       },
       {
         "entity_id": "switch.c120_recordings",
@@ -629,12 +834,12 @@
       {
         "entity_id": "binary_sensor.agi_agikamera_cell_motion_detection",
         "disabled_by": null,
-        "classification": null
+        "classification": "unavailable-in-live-ha"
       },
       {
         "entity_id": "binary_sensor.agi_agikamera_person_detection",
         "disabled_by": null,
-        "classification": null
+        "classification": "unavailable-in-live-ha"
       },
       {
         "entity_id": "binary_sensor.agikamera_noise",
@@ -693,6 +898,22 @@
         "entity_id": "sensor.geosilonseubdogye_battery",
         "disabled_by": null,
         "classification": null
+      }
+    ]
+  },
+  {
+    "view": "tv",
+    "title": "거실 TV",
+    "entities": [
+      {
+        "entity_id": "media_player.geosil_tv_kq75qd70afxkr",
+        "disabled_by": null,
+        "classification": null
+      },
+      {
+        "entity_id": "remote.geosil_tv_kq75qd70afxkr",
+        "disabled_by": null,
+        "classification": "tv-remote-covered-by-media-player"
       }
     ]
   }
