@@ -678,14 +678,14 @@ HA custom card 표준 계약, Sections resize 조건, visual editor 완료 기�
 - 실서버 QA(hero): 안방 카드는 폭 `246×164px`에서 정사각 자산을, 아기방 카드는 `500×164px`에서 와이드 자산을 쓴다. 값 바는 `온도 22.8°C 습도 65%` / `온도 24.5°C 습도 58%`를 표시하고 구성 오류는 0건이다. 사진에서 흰 디지털 온습도계와 리넨 천이 보이고 값 바 숫자가 읽히며, 값 바가 기기 하단 일부를 덮는다(원하면 와이드 크롭을 조금 더 올려 뺄 수 있다).
 - 검증(hero): `tools/*test.mjs` 22개 PASS, 브라우저 계약이 375/768/1280px에서 PASS(console error 0, 가로 넘침 0). 승인 기록 페이지는 `tools/temp-humidity-hero-approved.html`이다.
 
-## 2026-12-17 냉장고·김치냉장고 LocalThings 엔티티 전환 (부분 배포)
+## 2026-12-17 냉장고·김치냉장고 LocalThings 엔티티 전환
 
 - 배경: SmartThings가 2026-12-15 HA용 무료 API를 종료해 재륜이 12-17 SmartThings 통합을 삭제했고, 냉장고·김치냉장고를 LocalThings(로컬 push)로 다시 연결했다. 완전 호환 엔티티는 옛 ID를 유지했다. LocalThings에 없는 `*_energy_difference`는 매핑에서 뺐다. 구간 증분이던 `*_power_energy`·`*_energy_saved`는 누적(`total_increasing`) 센서 `*_power_energy_total`·`*_energy_saved_total`로 바꿨다.
 - 저장소: 구현 commit `4f7b3be609e104e747436f139d7041e0225255e7`(GitHub `origin/main` fast-forward)에서 dashboard 세 파일, registry snapshot, 계약 문서, cold-storage 계약·브라우저 테스트를 갱신했다. 카드·편집기 라벨은 `누적 전력 에너지`·`누적 절약 에너지`, 에너지 섹션 부제는 `실시간 · 누적`으로 바꿨다.
 - 검증(저장소): `tools/*test.mjs` 22개 PASS, `node --check` 43개 PASS, `git diff --check` PASS. `tools/cold-storage-interaction-test.html`은 수정 전 누적 라벨 2건 FAIL, 수정 후 375/768/1280px에서 PASS(가로 넘침 0).
-- **리핀 미완:** GitHub 저장소 `jaeryun/ha-design`이 현재 비공개라 jsDelivr가 새 SHA를 가져오지 못한다(`Couldn't find version`, HTTP 404). `dashboards/ha-design-cold-storage-resource.yaml`과 live resource `1097ad778a04434d8a037356d76d1af2`는 이전 구현 `fa0c279f6afb5c76ab5c7d0ce4fc9deff2baa1ac`, cache key `cold-storage-warm-studio-20260830-2`로 남아 있다. 따라서 **live 카드 코드는 저장소 카드 코드와 다르다.** live 라벨은 아직 `전력 에너지`·`절약 에너지`이고 부제는 `실시간 · 누적 · 파생값`이다. 저장소 공개 여부가 정해지면 `4f7b3be`로 리핀하고 CDN 200을 확인한 뒤 resource URL을 갱신한다.
+- 리핀 지연과 해소: 처음 push했을 때 GitHub 저장소 `jaeryun/ha-design`이 비공개여서 jsDelivr가 새 SHA를 가져오지 못했다(`Couldn't find version`, HTTP 404). 그래서 entity 참조만 먼저 live에 저장했고, 그동안 live 카드는 이전 구현 `fa0c279`였다. 재륜이 같은 날 저장소를 공개로 되돌린 뒤 resource pin commit `83da0e8`에서 구현 SHA `4f7b3be609e104e747436f139d7041e0225255e7`, cache key `cold-storage-localthings-20261217-1`로 고정했다. CDN에서 entry, `ha-design-cold-storage-card.config.js?v=localthings-energy-20261217-1`, `ha-design-device-compact.js?v=adaptive-compact-20260827-1`이 모두 같은 SHA 경로에서 HTTP 200이고 내용이 commit과 같았다. live resource `1097ad778a04434d8a037356d76d1af2`는 ID를 유지한 채 이 URL로 갱신했다(되읽기 확인, cold-storage resource 1개).
 - live 반영: `ha_design` storage config를 현재 live 구성 기준으로 저장했다. 주방 두 카드의 `energy_difference_entity`를 삭제하고 `power_energy_entity`·`energy_saved_entity`를 `*_total`로 바꾼 것 말고는 그대로다. 구성은 object로 넘겼고, 되읽은 구성이 보낸 구성과 일치했다. 저장 전 entity registry에서 매핑표의 18개 ID가 모두 `localthings` 플랫폼에 활성 상태로 있었고, 옛 6개 ID는 없었으며, `_2` 중복도 없었다.
-- 실서버 QA(2026-12-17, Ego Lite, 재로드·캐시 비활성): 주방 view는 1440px·375px에서 카드 2장, 구성 오류 카드 0, 가로 넘침 0, dialog 넘침 0, console/page error 0이었다. 냉장고는 `현재 전력 51.0W · 누적 에너지 661.9kWh · 전력 에너지 14.3kWh · 절약 에너지 96.8kWh`를, 김치냉장고는 `현재 전력 34.0W · 누적 에너지 164.3kWh · 전력 에너지 48.6kWh · 절약 에너지 8.4kWh`를 표시했다. visual editor·Layout resize 저장·원복은 하지 않았다(카드 JS 변경 없이 엔티티 참조만 바꿈).
+- 실서버 QA(2026-12-17 리핀 후, Ego Lite, 재로드·캐시 비활성): Performance resource entry에서 entry·config·device-compact 모두 `4f7b3be` 경로와 위 cache key로 로드됐다. 주방 view는 1440px·375px에서 카드 2장, 구성 오류 카드 0, 가로 넘침 0, dialog 넘침 0, console/page error 0이었다. 에너지 섹션 부제는 `실시간 · 누적`이었다. 냉장고는 `현재 전력 46.0W · 누적 에너지 662.2kWh · 누적 전력 에너지 14.6kWh · 누적 절약 에너지 96.8kWh`를, 김치냉장고는 `현재 전력 1.0W · 누적 에너지 164.4kWh · 누적 전력 에너지 48.7kWh · 누적 절약 에너지 8.4kWh`를 표시했다. live 모듈의 `getConfigForm().computeLabel`도 `누적 전력 에너지`·`누적 절약 에너지`를 반환했다. HA visual editor 화면을 열거나 Layout resize를 저장·원복하는 확인은 하지 않았다. 이번 변경은 라벨 문자열과 엔티티 참조뿐이고 `getGridOptions`는 바꾸지 않았다.
 - 세탁기(보류, 변경 없음): 옛 SmartThings 세탁기 엔티티 21개가 HA에 없다. 다용도실 view는 1440px·375px에서 구성 오류 카드 0, console/page error 0, 가로 넘침 0으로 렌더된다. 다만 compact가 `대기 · 스마트컨트롤 꺼짐 · —`을, 상세가 모든 지표 `—`을 보여 엔티티 부재를 대기 상태처럼 표시한다. 상세에는 `SmartThings 앱 연동`·`세제·유연제 사용 가능` 같은 옛 문구도 남아 있다. 세탁기 LocalThings 전환 때 함께 정리한다.
 - rollback 기준(이전 resource URL·ID·cache key, 저장 전 storage config object)은 저장소 밖 비공개 위치에 기록했다.
 
@@ -709,6 +709,5 @@ HA custom card 표준 계약, Sections resize 조건, visual editor 완료 기�
 ## 남은 부채
 
 - 실제 SmartThings 응답 지연은 외부 왕복에 의존하며 별도 로딩 스피너 없이 다음 HA 상태 갱신으로 확정한다.
-- cold-storage resource 리핀 미완(2026-12-17): live는 `fa0c279`, 저장소 카드 구현은 `4f7b3be`다. GitHub 저장소 비공개로 jsDelivr 배포가 막혀 있다.
 - 세탁기는 LocalThings에 아직 연결하지 않아 카드가 옛 SmartThings 엔티티를 참조한다(엔티티 부재 상태로 렌더).
 - 기존 `www/ha-design/templates.yaml`과 조명 ON/OFF SVG 두 장은 Phase 1 호환 자료로 남아 있지만 현재 live card는 button-card를 사용하지 않는다.
